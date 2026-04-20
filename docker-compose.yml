@@ -1,0 +1,56 @@
+version: '3.9'
+
+services:
+  mongodb:
+    image: mongo:6
+    container_name: disha-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - '27017:27017'
+    networks:
+      - disha-net
+
+  backend:
+    build: ./backend
+    container_name: disha-backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/disha
+      - ML_SERVICE_URL=http://ml-service:8000
+    ports:
+      - '5000:5000'
+    depends_on:
+      - mongodb
+    networks:
+      - disha-net
+
+  ml-service:
+    build: ./ml-service
+    container_name: disha-ml
+    restart: unless-stopped
+    env_file: ./ml-service/.env
+    ports:
+      - '8000:8000'
+    networks:
+      - disha-net
+
+  frontend:
+    build: ./frontend
+    container_name: disha-frontend
+    restart: unless-stopped
+    ports:
+      - '3000:80'
+    depends_on:
+      - backend
+    networks:
+      - disha-net
+
+networks:
+  disha-net:
+    driver: bridge
+
+volumes:
+  mongo_data:

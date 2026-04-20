@@ -1,0 +1,27 @@
+project: disha-ml
+seed: 42
+
+paths:
+  annotations_csv: data/annotations/pairs.csv
+  processed_index_csv: data/processed/index.csv
+  artifacts_dir: artifacts
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+labels:
+  target: cleanup_success
+  aux_target: same_location
+
+training:
+  image_size: 224
+  batch_size: 16
+  epochs: 8
+  learning_rate: 0.0003
+  early_stopping_patience: 3
+
+thresholds:
+  auto_verify: 0.80
+  needs_review: 0.50
