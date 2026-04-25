@@ -11,7 +11,20 @@ const { POINTS } = require('../utils/constants');
 // @route  POST /api/issues
 const reportIssue = async (req, res, next) => {
   try {
-    const { title, description, lat, lng, address, city, district, region, category, severity, taggedCommunities } = req.body;
+    const {
+      title,
+      description,
+      lat,
+      lng,
+      address,
+      city,
+      district,
+      region,
+      postalCode,
+      category,
+      severity,
+      taggedCommunities,
+    } = req.body;
 
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'Before image is required' });
@@ -23,7 +36,14 @@ const reportIssue = async (req, res, next) => {
       reporter: req.user._id,
       category: category || 'garbage',
       severity: severity || 'medium',
-      location: { address, city, district, region, coordinates: { lat: parseFloat(lat), lng: parseFloat(lng) } },
+      location: {
+        address,
+        city,
+        district,
+        region,
+        postalCode,
+        coordinates: { lat: parseFloat(lat), lng: parseFloat(lng) },
+      },
       beforeImage: { url: req.file.path, publicId: req.file.filename },
     });
 
@@ -129,6 +149,42 @@ const getMyIssues = async (req, res, next) => {
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(parseInt(limit));
+
+    res.json({ success: true, count: issues.length, total, page: parseInt(page, 10), pages: Math.ceil(total / limit), data: issues });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc   Get issues tagged to logged-in user's communities
+// @route  GET /api/issues/tagged
+const getTaggedIssues = async (req, res, next) => {
+  try {
+    const { status, category, city, search, page = 1, limit = 20 } = req.query;
+    const query = buildIssueQuery({ status, category, city, search });
+
+    const communityIds = (req.user.communities || []).map((community) => community.toString());
+    if (!communityIds.length) {
+      return res.json({
+        success: true,
+        count: 0,
+        total: 0,
+        page: parseInt(page, 10),
+        pages: 0,
+        data: [],
+      });
+    }
+
+    query['taggedCommunities.community'] = { $in: communityIds };
+
+    const total = await Issue.countDocuments(query);
+    const issues = await Issue.find(query)
+      .populate('reporter', 'name username avatar')
+      .populate('taggedCommunities.community', 'name slug')
+      .populate('assignedVolunteer', 'name username avatar')
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(parseInt(limit, 10));
 
     res.json({ success: true, count: issues.length, total, page: parseInt(page, 10), pages: Math.ceil(total / limit), data: issues });
   } catch (err) {
@@ -489,4 +545,4 @@ const createNotification = async (userId, type, title, message, data = {}) => {
   } catch (e) {}
 };
 
-module.exports = { reportIssue, getIssues, getMyIssues, getIssue, claimIssue, releaseClaim, uploadAfterImage, updateStatus, toggleUpvote, addComment };
+module.exports = { reportIssue, getIssues, getMyIssues, getTaggedIssues, getIssue, claimIssue, releaseClaim, uploadAfterImage, updateStatus, toggleUpvote, addComment };

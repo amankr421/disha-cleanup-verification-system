@@ -5,7 +5,7 @@ import { useNotifications } from '../../context/NotificationContext';
 import api from '../../utils/api';
 import {
   FiFeather, FiMapPin, FiUsers, FiAward, FiBell,
-  FiUser, FiLogOut, FiPlus, FiMenu, FiX, FiShield, FiHome, FiLayers, FiSearch
+  FiUser, FiLogOut, FiPlus, FiMenu, FiX, FiShield, FiHome, FiLayers, FiSearch, FiSettings
 } from 'react-icons/fi';
 
 export default function Navbar() {
@@ -66,26 +66,27 @@ export default function Navbar() {
   };
 
   const navLink = ({ isActive }) => ({
-    fontWeight: isActive ? 700 : 500,
-    color: isActive ? '#16a34a' : '#475569',
+    fontWeight: isActive ? 700 : 600,
+    color: isActive ? '#065f46' : '#334155',
     textDecoration: 'none',
-    fontSize: 14,
-    padding: '8px 12px',
+    fontSize: 13,
+    padding: '9px 12px',
     borderRadius: 999,
-    background: isActive ? '#dcfce7' : 'transparent',
-    transition: 'all .2s',
+    background: isActive ? 'linear-gradient(135deg,#dcfce7,#bbf7d0)' : 'transparent',
+    transition: 'all .22s ease',
     display: 'inline-flex',
     alignItems: 'center',
     gap: 6,
+    border: isActive ? '1px solid #86efac' : '1px solid transparent',
   });
 
   return (
-    <nav style={{ background: 'rgba(255,255,255,.82)', backdropFilter: 'blur(14px)', borderBottom: '1px solid rgba(226,232,240,.9)', position: 'sticky', top: 0, zIndex: 100 }}>
-      <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 20px', minHeight: 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+    <nav style={{ background: 'linear-gradient(180deg, rgba(255,255,255,.96), rgba(248,250,252,.92))', backdropFilter: 'blur(14px)', borderBottom: '1px solid rgba(226,232,240,.9)', position: 'sticky', top: 0, zIndex: 100, boxShadow: '0 8px 26px rgba(15,23,42,.06)' }}>
+      <div style={{ maxWidth: 1420, margin: '0 auto', padding: '0 14px', minHeight: 78, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
 
         {/* Logo */}
-        <Link to="/" onClick={closeMenus} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0 }}>
-          <div style={{ background: 'linear-gradient(135deg,#16a34a,#15803d)', borderRadius: 10, padding: '6px 10px', display: 'flex', alignItems: 'center' }}>
+        <Link to="/" onClick={closeMenus} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0, paddingRight: 6 }}>
+          <div style={{ background: 'linear-gradient(135deg,#16a34a,#15803d)', borderRadius: 12, padding: '7px 10px', display: 'flex', alignItems: 'center', boxShadow: '0 6px 14px rgba(22,163,74,.28)' }}>
             <FiFeather size={20} color="#fff" />
           </div>
           <div>
@@ -95,7 +96,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center' }} className="desktop-nav">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1, justifyContent: 'flex-start', minWidth: 0 }} className="desktop-nav">
           <NavLink to="/"            style={navLink}><FiHome size={14}/> Home</NavLink>
           <NavLink to="/issues"      style={navLink}><FiMapPin size={14}/> Issues</NavLink>
           <NavLink to="/communities" style={navLink}><FiUsers size={14}/> Communities</NavLink>
@@ -107,8 +108,8 @@ export default function Navbar() {
             ? <NavLink to="/admin" style={navLink}><FiShield size={14}/> Admin</NavLink> : null}
         </div>
 
-        <div ref={searchRef} style={{ position: 'relative', width: 280 }} className="desktop-nav">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12, padding: '8px 10px' }}>
+        <div ref={searchRef} style={{ position: 'relative', width: 300, marginLeft: 6 }} className="desktop-nav">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#f8fafc', border: '1px solid #dbeafe', borderRadius: 14, padding: '9px 11px', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.7)' }}>
             <FiSearch size={15} color="#94a3b8" />
             <input
               value={searchTerm}
@@ -145,13 +146,13 @@ export default function Navbar() {
         </div>
 
         {/* Right Side */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
           {user ? (
             <>
-              <Link to="/report" className="btn btn-primary" style={{ padding: '9px 16px', fontSize: 13 }}>
+              <Link to="/report" className="btn btn-primary" style={{ padding: '9px 16px', fontSize: 13, borderRadius: 999, boxShadow: '0 6px 16px rgba(22,163,74,.26)' }}>
                 <FiPlus /> Report
               </Link>
-              <Link to="/dashboard" title="Notifications" style={{ position: 'relative', color: '#475569', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 999, background: '#f8fafc' }}>
+              <Link to="/dashboard" title="Notifications" style={{ position: 'relative', color: '#475569', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 999, background: '#f8fafc', border: '1px solid #dbeafe' }}>
                 <FiBell size={20} />
                 {unreadCount > 0 && (
                   <span style={{ position: 'absolute', top: -4, right: -4, background: '#ef4444', color: '#fff', borderRadius: '50%', width: 16, height: 16, fontSize: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
@@ -160,7 +161,7 @@ export default function Navbar() {
                 )}
               </Link>
               <div style={{ position: 'relative' }}>
-                <button onClick={() => setUserMenu(!userMenu)} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, padding: 4, borderRadius: 999 }}>
+                <button onClick={() => setUserMenu(!userMenu)} style={{ background: '#f8fafc', border: '1px solid #dbeafe', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, padding: 4, borderRadius: 999, boxShadow: '0 2px 8px rgba(15,23,42,.06)' }}>
                   {user.avatar
                     ? <img src={user.avatar} alt="" style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover' }} />
                     : <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'linear-gradient(135deg,#16a34a,#22c55e)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 13 }}>{user.name?.[0]?.toUpperCase()}</div>
@@ -174,6 +175,7 @@ export default function Navbar() {
                     </div>
                     <Link to={`/profile/${user.username || user._id}`} onClick={closeMenus} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 12, textDecoration: 'none', color: '#1e293b', fontSize: 13 }}><FiUser size={14}/> Profile</Link>
                     <Link to="/dashboard" onClick={closeMenus} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 12, textDecoration: 'none', color: '#1e293b', fontSize: 13 }}><FiBell size={14}/> Dashboard</Link>
+                    <Link to="/settings" onClick={closeMenus} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 12, textDecoration: 'none', color: '#1e293b', fontSize: 13 }}><FiSettings size={14}/> Settings</Link>
                     {user?.role === 'platform_admin' && (
                       <Link to="/admin" onClick={closeMenus} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 12, textDecoration: 'none', color: '#1e293b', fontSize: 13 }}><FiShield size={14}/> Admin Panel</Link>
                     )}
@@ -188,7 +190,7 @@ export default function Navbar() {
               <Link to="/register" className="btn btn-primary"   style={{ padding: '9px 16px', fontSize: 13 }}>Join DISHA</Link>
             </>
           )}
-          <button onClick={() => setOpen(!open)} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', cursor: 'pointer', display: 'none', width: 42, height: 42, borderRadius: 12 }} className="mobile-menu-btn">
+          <button onClick={() => setOpen(!open)} style={{ background: '#f8fafc', border: '1px solid #dbeafe', cursor: 'pointer', display: 'none', width: 42, height: 42, borderRadius: 12 }} className="mobile-menu-btn">
             {open ? <FiX size={22}/> : <FiMenu size={22}/>}
           </button>
         </div>

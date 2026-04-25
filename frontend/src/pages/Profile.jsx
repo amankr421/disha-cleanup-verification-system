@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { FiMapPin, FiEdit2, FiSave, FiUsers } from 'react-icons/fi';
+import { FiMapPin, FiEdit2, FiSave, FiUsers, FiTrendingUp, FiAward } from 'react-icons/fi';
 import { formatDistanceToNow } from 'date-fns';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
@@ -9,7 +9,7 @@ import Spinner from '../components/Shared/Spinner';
 import api from '../utils/api';
 
 const BADGE_COLORS = { bronze: '#cd7f32', silver: '#94a3b8', gold: '#f59e0b', platinum: '#8b5cf6', special: '#14b8a6' };
-const TAB_CONFIG = [
+const BASE_TAB_CONFIG = [
   { key: 'reported', label: 'Reported' },
   { key: 'solved', label: 'Solved' },
   { key: 'rejected', label: 'Rejected' },
@@ -42,6 +42,7 @@ export default function Profile() {
     if (!user || !profile || isOwn) return false;
     return (profile.followers || []).some((f) => f._id === user._id);
   }, [user, profile, isOwn]);
+
 
   useEffect(() => {
     if (!targetId) return;
@@ -117,44 +118,59 @@ export default function Profile() {
 
   return (
     <div style={{ maxWidth: 1080, margin: '0 auto', padding: '32px 20px' }}>
-      <div className="card" style={{ padding: '28px', marginBottom: 24 }}>
-        <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-          <div style={{ width: 86, height: 86, borderRadius: '50%', background: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 30, color: '#16a34a', overflow: 'hidden', flexShrink: 0 }}>
-            {profile.avatar ? <img src={profile.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : profile.name?.[0]}
-          </div>
+      <div className="card" style={{ padding: '20px', marginBottom: 24, border: '1px solid #dbeafe', background: 'linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 300px) minmax(0, 1fr)', gap: 18, alignItems: 'stretch' }}>
+          <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 18, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ width: 96, height: 96, borderRadius: '50%', background: 'linear-gradient(145deg, #dcfce7 0%, #bbf7d0 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 34, color: '#16a34a', overflow: 'hidden', boxShadow: '0 8px 18px rgba(22,163,74,0.18)' }}>
+                {profile.avatar ? <img src={profile.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : profile.name?.[0]}
+              </div>
+              {isOwn && (
+                <button onClick={() => setEditing(true)} style={{ border: 'none', borderRadius: 999, padding: '8px 10px', background: '#e2e8f0', color: '#334155', cursor: 'pointer' }}>
+                  <FiEdit2 size={14} />
+                </button>
+              )}
+            </div>
 
-          <div style={{ flex: 1 }}>
             {editing ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 440 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <input className="input" value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} placeholder="Full name" />
                 <input className="input" value={form.username} onChange={(e) => setForm((p) => ({ ...p, username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_') }))} placeholder="Username" />
                 <textarea className="input" rows={2} value={form.bio} onChange={(e) => setForm((p) => ({ ...p, bio: e.target.value }))} placeholder="Short bio" style={{ resize: 'vertical' }} />
                 <input className="input" value={form.city} onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))} placeholder="City" />
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button className="btn btn-primary" onClick={handleSave} style={{ padding: '8px 16px', fontSize: 13 }}><FiSave size={13} /> Save</button>
-                  <button className="btn btn-secondary" onClick={() => setEditing(false)} style={{ padding: '8px 16px', fontSize: 13 }}>Cancel</button>
+                  <button className="btn btn-primary" onClick={handleSave} style={{ padding: '8px 14px', fontSize: 12 }}><FiSave size={13} /> Save</button>
+                  <button className="btn btn-secondary" onClick={() => setEditing(false)} style={{ padding: '8px 14px', fontSize: 12 }}>Cancel</button>
                 </div>
               </div>
             ) : (
               <>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4, flexWrap: 'wrap' }}>
-                  <h1 style={{ fontSize: 23, fontWeight: 900, color: '#1e293b' }}>{profile.name}</h1>
-                  <span style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>@{profile.username}</span>
-                  {isOwn && <button onClick={() => setEditing(true)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#16a34a' }}><FiEdit2 size={16} /></button>}
+                <div>
+                  <h1 style={{ fontSize: 30, lineHeight: 1.1, fontWeight: 900, color: '#0f172a', marginBottom: 4 }}>{profile.name}</h1>
+                  <div style={{ fontSize: 14, color: '#64748b', fontWeight: 700 }}>@{profile.username}</div>
                 </div>
-                {profile.bio
-                  ? <p style={{ color: '#64748b', fontSize: 14, marginBottom: 8 }}>{profile.bio}</p>
-                  : isOwn
-                    ? <p style={{ color: '#94a3b8', fontSize: 14, marginBottom: 8 }}>No bio added yet. Click Edit Bio to add one.</p>
-                    : null}
-                {profile.location?.city && <p style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: '#94a3b8' }}><FiMapPin size={12} />{profile.location.city}</p>}
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+                {profile.bio
+                  ? <p style={{ color: '#475569', fontSize: 14, margin: 0 }}>{profile.bio}</p>
+                  : isOwn
+                    ? <p style={{ color: '#94a3b8', fontSize: 14, margin: 0 }}>Add a short bio to complete your profile.</p>
+                    : null}
+
+                {profile.location?.city && (
+                  <p style={{ display: 'flex', alignItems: 'center', gap: 5, margin: 0, fontSize: 13, color: '#64748b' }}>
+                    <FiMapPin size={12} /> {profile.location.city}
+                  </p>
+                )}
+
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <span className="badge badge-blue"><FiUsers size={12} /> {profile.statsSummary?.followersCount || 0} followers</span>
                   <span className="badge badge-grey">{profile.statsSummary?.followingCount || 0} following</span>
+                </div>
+
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {isOwn && (
                     <button className="btn btn-secondary" onClick={() => setEditing(true)} style={{ padding: '7px 14px', fontSize: 12 }}>
-                      <FiEdit2 size={13} /> Edit Bio
+                      <FiEdit2 size={13} /> Edit Profile
                     </button>
                   )}
                   {!isOwn && user && (
@@ -167,39 +183,84 @@ export default function Profile() {
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12 }}>
-            {[
-              ['R', 'Reported', profile.statsSummary?.reportedCount || 0],
-              ['S', 'Solved', profile.statsSummary?.solvedCount || 0],
-              ['X', 'Rejected', profile.statsSummary?.rejectedCount || 0],
-              ['P', 'Points', profile.stats?.totalPoints || 0],
-            ].map(([emoji, label, val]) => (
-              <div key={label} style={{ textAlign: 'center', background: '#f0fdf4', borderRadius: 10, padding: '10px 14px', minWidth: 100 }}>
-                <div style={{ fontSize: 20 }}>{emoji}</div>
-                <div style={{ fontSize: 20, fontWeight: 800, color: '#16a34a' }}>{val}</div>
-                <div style={{ fontSize: 11, color: '#64748b' }}>{label}</div>
+          <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 18, padding: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, gap: 8 }}>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#0f172a' }}>Contribution Board</h2>
+              <span style={{ fontSize: 11, fontWeight: 700, color: '#0ea5e9', background: '#e0f2fe', padding: '4px 8px', borderRadius: 999 }}>Live Stats</span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(138px, 1fr))', gap: 10 }}>
+              {[
+                { icon: 'R', label: 'Reported', value: profile.statsSummary?.reportedCount || 0, bg: '#f0fdf4', tone: '#16a34a' },
+                { icon: 'S', label: 'Solved', value: profile.statsSummary?.solvedCount || 0, bg: '#ecfdf5', tone: '#059669' },
+                { icon: 'X', label: 'Rejected', value: profile.statsSummary?.rejectedCount || 0, bg: '#f8fafc', tone: '#475569' },
+                { icon: 'P', label: 'Lifetime Pts', value: profile.stats?.totalPoints || 0, bg: '#eff6ff', tone: '#2563eb' },
+              ].map((item) => (
+                <div key={item.label} style={{ textAlign: 'center', background: item.bg, borderRadius: 12, padding: '10px 8px', border: '1px solid #e2e8f0' }}>
+                  <div style={{ fontSize: 22, color: item.tone, lineHeight: 1 }}>{item.icon}</div>
+                  <div style={{ fontSize: 27, fontWeight: 900, color: item.tone, lineHeight: 1.1 }}>{item.value}</div>
+                  <div style={{ fontSize: 11, color: '#64748b', fontWeight: 700 }}>{item.label}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{
+              marginTop: 10,
+              borderRadius: 12,
+              padding: '12px 14px',
+              background: 'linear-gradient(145deg, #fef9c3 0%, #fef3c7 100%)',
+              border: '1px solid #fbbf24',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+            }}>
+              <div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 800, color: '#92400e' }}>
+                  <FiAward size={13} /> Monthly Challenge
+                </div>
+                <div style={{ fontSize: 11, color: '#a16207', marginTop: 2 }}>Resets every month</div>
               </div>
-            ))}
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: 30, lineHeight: 1, fontWeight: 900, color: '#d97706' }}>{profile.stats?.monthlyPoints || 0}</div>
+                <div style={{ fontSize: 11, color: '#92400e', fontWeight: 700 }}>Monthly Pts</div>
+              </div>
+            </div>
           </div>
         </div>
 
         {profile.badges?.length > 0 && (
           <div style={{ marginTop: 20, borderTop: '1px solid #f1f5f9', paddingTop: 16 }}>
-            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 10, color: '#475569' }}>Badges</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 10, color: '#475569' }}>Badges & Awards</h3>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {profile.badges.map((b, i) => (
-                <div key={`${b.name}-${i}`} style={{ display: 'flex', alignItems: 'center', gap: 6, background: `${BADGE_COLORS[b.type] || '#64748b'}18`, color: BADGE_COLORS[b.type] || '#64748b', borderRadius: 999, padding: '5px 14px', fontSize: 12, fontWeight: 700 }}>
-                  <span style={{ width: 8, height: 8, background: BADGE_COLORS[b.type] || '#64748b', borderRadius: '50%' }} />
-                  {b.name}
-                </div>
-              ))}
+              {profile.badges.map((b, i) => {
+                const isMonthlyAward = b.type === 'monthly_award';
+                
+                return (
+                  <div key={`${b.name}-${i}`} style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    background: isMonthlyAward ? '#fef3c718' : `${BADGE_COLORS[b.type] || '#64748b'}18`,
+                    color: isMonthlyAward ? '#f59e0b' : (BADGE_COLORS[b.type] || '#64748b'),
+                    borderRadius: 999,
+                    padding: '5px 14px',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    border: isMonthlyAward ? '1px solid #fbbf24' : 'none'
+                  }}>
+                    <span style={{ width: 8, height: 8, background: isMonthlyAward ? '#f59e0b' : (BADGE_COLORS[b.type] || '#64748b'), borderRadius: '50%' }} />
+                    {isMonthlyAward ? `🏆 ${b.name}` : b.name}
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
       </div>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
-        {TAB_CONFIG.map((tab) => (
+        {BASE_TAB_CONFIG.map((tab) => (
           <button
             key={tab.key}
             className={activeTab === tab.key ? 'btn btn-primary' : 'btn btn-secondary'}
@@ -232,7 +293,7 @@ export default function Profile() {
         </div>
       ) : (
         <>
-          <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 16 }}>{TAB_CONFIG.find((t) => t.key === activeTab)?.label} Issues</h2>
+          <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 16 }}>{BASE_TAB_CONFIG.find((t) => t.key === activeTab)?.label} Issues</h2>
           {(issuesByTab[activeTab] || []).length === 0
             ? <div className="empty-state"><div className="icon">I</div><h3>No issues in this section</h3></div>
             : <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))', gap: 20 }}>

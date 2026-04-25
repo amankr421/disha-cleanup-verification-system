@@ -1,11 +1,12 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
 const router = express.Router();
 const { protect } = require('../middleware/auth');
 const User = require('../models/User');
 const Issue = require('../models/Issue');
 
-const USER_SELECT = 'name username email avatar role bio stats badges location communities followers following createdAt';
+const USER_SELECT = 'name username email avatar role bio stats badges location communities followers following createdAt notificationPrefs privacyPrefs';
 
 const resolveUserQuery = (idOrUsername) => {
   if (mongoose.Types.ObjectId.isValid(idOrUsername)) {
@@ -74,10 +75,30 @@ router.get('/:idOrUsername/profile', async (req, res, next) => {
       Issue.countDocuments({ status: 'rejected', isPublic: true, isDeleted: { $ne: true }, $or: [{ assignedVolunteer: targetUserId }, { reporter: targetUserId }] }),
     ]);
 
+    let requesterId = null;
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.split(' ')[1];
+      try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        requesterId = String(decoded.id);
+      } catch (e) {}
+    }
+
+    const isOwnerView = requesterId && String(user._id) === requesterId;
+
+    const privacyPrefs = user.privacyPrefs || {};
+    const publicProfile = {
+      ...user.toObject(),
+      email: (isOwnerView || privacyPrefs.showEmailOnProfile) ? user.email : undefined,
+      location: (isOwnerView || privacyPrefs.showLocationOnProfile) ? user.location : undefined,
+      notificationPrefs: isOwnerView ? user.notificationPrefs : undefined,
+    };
+
     res.json({
       success: true,
       data: {
-        ...user.toObject(),
+        ...publicProfile,
         statsSummary: {
           reportedCount,
           solvedCount,
@@ -266,6 +287,39 @@ router.patch('/profile', protect, async (req, res, next) => {
       .select('-password -verificationToken -resetPasswordToken -resetPasswordExpire');
     res.json({ success: true, data: user });
   } catch (err) { next(err); }
+});
+
+// PATCH /api/users/settings — update own notification/privacy settings
+router.patch('/settings', protect, async (req, res, next) => {
+  try {
+    const updates = {};
+
+    if (req.body.notificationPrefs !== undefined) {
+      updates.notificationPrefs = req.body.notificationPrefs;
+    }
+
+    if (req.body.privacyPrefs !== undefined) {
+      updates.privacyPrefs = req.body.privacyPrefs;
+    }
+
+    if (!Object.keys(updates).length) {
+      return res.status(400).json({ success: false, message: 'No settings provided' });
+    }
+
+    const user = await User.findByIdAndUpdate(req.user._id, updates, { new: true, runValidators: true })
+      .select('-password -verificationToken -resetPasswordToken -resetPasswordExpire');
+
+    res.json({
+      success: true,
+      message: 'Settings updated',
+      data: {
+        notificationPrefs: user.notificationPrefs,
+        privacyPrefs: user.privacyPrefs,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 module.exports = router;

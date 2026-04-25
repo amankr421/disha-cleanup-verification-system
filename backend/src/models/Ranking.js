@@ -5,6 +5,7 @@ const rankingSchema = new mongoose.Schema({
   entityId: { type: mongoose.Schema.Types.ObjectId, required: true, refPath: 'entityModel' },
   entityModel: { type: String, enum: ['User', 'Community'], required: true },
   globalRank: { type: Number, default: 0 },
+  monthlyRank: { type: Number, default: 0 },
   regionRank: { type: Number, default: 0 },
   region: String,
   scores: {
@@ -14,6 +15,7 @@ const rankingSchema = new mongoose.Schema({
     communityEngagement: { type: Number, default: 0 },
     rewardPoints: { type: Number, default: 0 },
     totalScore: { type: Number, default: 0 },
+    monthlyScore: { type: Number, default: 0 },
   },
   history: [
     {

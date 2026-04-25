@@ -24,6 +24,7 @@ const issueSchema = new mongoose.Schema({
     city: String,
     district: String,
     region: String,
+    postalCode: String,
     coordinates: {
       lat: { type: Number, required: true },
       lng: { type: Number, required: true },

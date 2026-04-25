@@ -88,10 +88,14 @@ ML service:
 
 ```bash
 cd ml-service
+python -m venv .venv
+.\.venv\Scripts\activate
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 python app.py
-./.venv311/Scripts/python.exe app.py
 ```
+
+> Note: use Python 3.11 or 3.12 x64 for `ml-service`. The pinned ML packages, especially `numpy==1.26.3` and `tensorflow==2.15.0`, do not install cleanly on Python 3.14 or on 32-bit Python builds on Windows.
 
 ## Environment Variables
 

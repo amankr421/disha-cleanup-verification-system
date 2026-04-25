@@ -5,11 +5,13 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
+const cron = require('node-cron');
 const { Server } = require('socket.io');
 
 const connectDB = require('./config/db');
 const { initSocket } = require('./config/socket');
 const { ensureDefaultAdmin } = require('./services/adminBootstrapService');
+const { resetMonthlyPoints } = require('./services/rewardService');
 
 // Routes
 const authRoutes = require('./routes/auth');
@@ -40,6 +42,21 @@ initSocket(io);
 // Connect to MongoDB
 connectDB();
 ensureDefaultAdmin();
+
+// Setup monthly reset cron job - runs at 00:00 on the 1st of each month (UTC)
+cron.schedule('0 0 1 * *', async () => {
+  try {
+    console.log('🕐 Running monthly points reset at', new Date().toISOString());
+    const result = await resetMonthlyPoints();
+    if (result.success) {
+      console.log(`✅ Monthly reset completed: ${result.usersReset} users reset, ${result.awardsGenerated.awardsGenerated} awards generated`);
+    } else {
+      console.error('❌ Monthly reset failed:', result.error);
+    }
+  } catch (err) {
+    console.error('❌ Cron job error:', err.message);
+  }
+});
 
 // Security Middleware
 app.use(helmet());

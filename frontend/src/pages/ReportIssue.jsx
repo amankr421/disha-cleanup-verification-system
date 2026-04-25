@@ -1,10 +1,10 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
+import { GoogleMap, useJsApiLoader, Marker, Autocomplete } from '@react-google-maps/api';
 import { MapContainer, TileLayer, CircleMarker, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import toast from 'react-hot-toast';
-import { FiUpload, FiMapPin, FiX } from 'react-icons/fi';
+import { FiUpload, FiMapPin, FiX, FiSearch } from 'react-icons/fi';
 import api from '../utils/api';
 
 const CATEGORIES = ['garbage','water_pollution','air_pollution','deforestation','illegal_dumping','other'];
@@ -27,6 +27,18 @@ const SEVERITY_LABELS = {
   critical: 'Critical',
 };
 
+const GOOGLE_MAP_LIBRARIES = ['places'];
+
+const parseAddressFromComponents = (components = []) => {
+  const byType = (type) => components.find((c) => c.types?.includes(type))?.long_name || '';
+  return {
+    city: byType('locality') || byType('sublocality') || byType('administrative_area_level_3'),
+    district: byType('administrative_area_level_2') || byType('administrative_area_level_3'),
+    region: byType('administrative_area_level_1') || byType('state'),
+    postalCode: byType('postal_code'),
+  };
+};
+
 function OSMClickHandler({ onPick }) {
   useMapEvents({
     click(e) {
@@ -38,31 +50,163 @@ function OSMClickHandler({ onPick }) {
 
 export default function ReportIssue() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ title: '', description: '', category: 'garbage', severity: 'medium', address: '', city: '', district: '', region: '' });
+  const [form, setForm] = useState({ title: '', description: '', category: 'garbage', severity: 'medium', address: '', city: '', district: '', region: '', postalCode: '' });
   const [coords, setCoords]             = useState(null);
   const [beforeImage, setBeforeImage]   = useState(null);
   const [preview, setPreview]           = useState(null);
   const [communities, setCommunities]   = useState([]);
   const [allComms, setAllComms]         = useState([]);
   const [loading, setLoading]           = useState(false);
+  const [geoLoading, setGeoLoading]     = useState(false);
+  const [searchInput, setSearchInput]   = useState('');
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [googleRuntimeError, setGoogleRuntimeError] = useState(false);
   const fileRef = useRef();
+  const searchBoxRef = useRef(null);
 
   const mapsKey = (process.env.REACT_APP_GOOGLE_MAPS_KEY || '').trim();
-  const { isLoaded, loadError } = useJsApiLoader({ googleMapsApiKey: mapsKey });
-  const useGoogleMap = Boolean(mapsKey) && !loadError;
+  const { isLoaded, loadError } = useJsApiLoader({ googleMapsApiKey: mapsKey, libraries: GOOGLE_MAP_LIBRARIES });
+  const useGoogleMap = Boolean(mapsKey) && !loadError && !googleRuntimeError;
+
+  useEffect(() => {
+    const prevAuthFailure = window.gm_authFailure;
+    window.gm_authFailure = () => {
+      setGoogleRuntimeError(true);
+      toast.error('Google Maps authorization failed. Switched to fallback map mode.');
+      if (typeof prevAuthFailure === 'function') prevAuthFailure();
+    };
+    return () => {
+      window.gm_authFailure = prevAuthFailure;
+    };
+  }, []);
 
   // Load communities
   useEffect(() => {
     api.get('/communities?limit=50').then(r => setAllComms(r.data.data||[])).catch(()=>{});
   }, []);
 
-  const onMapClick = useCallback((e) => {
-    setCoords({ lat: e.latLng.lat(), lng: e.latLng.lng() });
+  const reverseGeocodeGoogle = useCallback(async (lat, lng) => {
+    try {
+      if (!window.google?.maps) return null;
+      const geocoder = new window.google.maps.Geocoder();
+      const result = await geocoder.geocode({ location: { lat, lng } });
+      const first = result?.results?.[0] || result?.[0] || null;
+      if (!first) return null;
+      const parsed = parseAddressFromComponents(first.address_components || []);
+      return {
+        address: first.formatted_address || '',
+        ...parsed,
+      };
+    } catch {
+      return null;
+    }
   }, []);
 
+  const reverseGeocodeOSM = useCallback(async (lat, lng) => {
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
+      const data = await res.json();
+      const a = data?.address || {};
+      return {
+        address: data?.display_name || '',
+        city: a.city || a.town || a.village || a.hamlet || '',
+        district: a.county || a.state_district || '',
+        region: a.state || a.region || '',
+        postalCode: a.postcode || '',
+      };
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const fillAddressFromCoords = useCallback(async (lat, lng) => {
+    setGeoLoading(true);
+
+    // Try Google first (if available), then fall back to OSM for missing data.
+    const googleDetails = useGoogleMap ? await reverseGeocodeGoogle(lat, lng) : null;
+    const osmDetails = await reverseGeocodeOSM(lat, lng);
+    const merged = {
+      address: googleDetails?.address || osmDetails?.address || '',
+      city: googleDetails?.city || osmDetails?.city || '',
+      district: googleDetails?.district || osmDetails?.district || '',
+      region: googleDetails?.region || osmDetails?.region || '',
+      postalCode: googleDetails?.postalCode || osmDetails?.postalCode || '',
+    };
+
+    if (merged.address || merged.city || merged.district || merged.region) {
+      setForm((prev) => ({
+        ...prev,
+        address: merged.address || prev.address,
+        city: merged.city || prev.city,
+        district: merged.district || prev.district,
+        region: merged.region || prev.region,
+        postalCode: merged.postalCode || prev.postalCode,
+      }));
+    }
+
+    setGeoLoading(false);
+  }, [reverseGeocodeGoogle, reverseGeocodeOSM, useGoogleMap]);
+
+  const pickLocation = useCallback(async (nextCoords) => {
+    setCoords(nextCoords);
+    await fillAddressFromCoords(nextCoords.lat, nextCoords.lng);
+  }, [fillAddressFromCoords]);
+
+  const onMapClick = useCallback(async (e) => {
+    await pickLocation({ lat: e.latLng.lat(), lng: e.latLng.lng() });
+  }, [pickLocation]);
+
   const handleLocate = () => {
-    navigator.geolocation?.getCurrentPosition(p => setCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => toast.error('Location access denied'));
+    navigator.geolocation?.getCurrentPosition(
+      async (p) => {
+        await pickLocation({ lat: p.coords.latitude, lng: p.coords.longitude });
+        toast.success('Location added and details autofilled');
+      },
+      () => toast.error('Location access denied')
+    );
+  };
+
+  const onGooglePlaceChanged = async () => {
+    const place = searchBoxRef.current?.getPlace?.();
+    const lat = place?.geometry?.location?.lat?.();
+    const lng = place?.geometry?.location?.lng?.();
+    if (typeof lat !== 'number' || typeof lng !== 'number') return;
+
+    const parsed = parseAddressFromComponents(place.address_components || []);
+    setCoords({ lat, lng });
+    setForm((prev) => ({
+      ...prev,
+      address: place.formatted_address || prev.address,
+      city: parsed.city || prev.city,
+      district: parsed.district || prev.district,
+      region: parsed.region || prev.region,
+      postalCode: parsed.postalCode || prev.postalCode,
+    }));
+    toast.success('Location selected from search');
+  };
+
+  const handleOSMSearch = async () => {
+    const query = searchInput.trim();
+    if (!query) return;
+    setSearchLoading(true);
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(query)}&limit=1`);
+      const data = await res.json();
+      if (!data?.length) {
+        toast.error('No location found');
+        setSearchLoading(false);
+        return;
+      }
+      const first = data[0];
+      const lat = Number(first.lat);
+      const lng = Number(first.lon);
+      await pickLocation({ lat, lng });
+      toast.success('Location selected from search');
+    } catch {
+      toast.error('Search failed');
+    } finally {
+      setSearchLoading(false);
+    }
   };
 
   const handleFile = (e) => {
@@ -132,17 +276,26 @@ export default function ReportIssue() {
                     </select>
                   </div>
                 </div>
-                {['city','district','region'].map(k => (
+                {['city', 'district', 'region', 'postalCode'].map(k => (
                   <div key={k}>
                     <label style={{ fontSize: 12, fontWeight: 600, color: '#475569', display: 'block', marginBottom: 4 }}>{k.charAt(0).toUpperCase()+k.slice(1)}</label>
                     <input
                       className="input"
-                      placeholder={k === 'city' ? 'e.g. Gaya' : k === 'district' ? 'e.g. Patna' : 'e.g. Bihar'}
+                      placeholder={k === 'city' ? 'e.g. Gaya' : k === 'district' ? 'e.g. Patna' : k === 'region' ? 'e.g. Bihar' : 'e.g. 823001'}
                       value={form[k]}
                       onChange={e => setForm(p=>({...p,[k]:e.target.value}))}
                     />
                   </div>
                 ))}
+                <div>
+                  <label style={{ fontSize: 12, fontWeight: 600, color: '#475569', display: 'block', marginBottom: 4 }}>Address (Auto-filled)</label>
+                  <input
+                    className="input"
+                    placeholder="Auto-filled from map click, current location, or search"
+                    value={form.address}
+                    onChange={e => setForm(p=>({...p,address:e.target.value}))}
+                  />
+                </div>
               </div>
             </div>
 
@@ -193,7 +346,43 @@ export default function ReportIssue() {
                   <FiMapPin size={12}/> Use My Location
                 </button>
               </div>
+              <div style={{ marginBottom: 10 }}>
+                {useGoogleMap && isLoaded ? (
+                  <Autocomplete
+                    onLoad={(autocomplete) => { searchBoxRef.current = autocomplete; }}
+                    onPlaceChanged={onGooglePlaceChanged}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, padding: '8px 10px' }}>
+                      <FiSearch size={14} color="#64748b" />
+                      <input
+                        className="input"
+                        placeholder="Search location (area, road, landmark)"
+                        value={searchInput}
+                        onChange={(e) => setSearchInput(e.target.value)}
+                        style={{ border: 'none', boxShadow: 'none', padding: 0, background: 'transparent' }}
+                      />
+                    </div>
+                  </Autocomplete>
+                ) : (
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, padding: '8px 10px', flex: 1 }}>
+                      <FiSearch size={14} color="#64748b" />
+                      <input
+                        className="input"
+                        placeholder="Search location (fallback mode)"
+                        value={searchInput}
+                        onChange={(e) => setSearchInput(e.target.value)}
+                        style={{ border: 'none', boxShadow: 'none', padding: 0, background: 'transparent' }}
+                      />
+                    </div>
+                    <button type="button" className="btn btn-secondary" style={{ padding: '8px 12px', fontSize: 12 }} onClick={handleOSMSearch} disabled={searchLoading}>
+                      {searchLoading ? 'Searching…' : 'Search'}
+                    </button>
+                  </div>
+                )}
+              </div>
               {coords && <p style={{ fontSize: 12, color: '#64748b', marginBottom: 8 }}>📌 {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}</p>}
+              {geoLoading && <p style={{ fontSize: 12, color: '#16a34a', marginBottom: 8 }}>Fetching location details…</p>}
               <div style={{ height: 470, borderRadius: 16, overflow: 'hidden', background: '#f1f5f9' }}>
                 {useGoogleMap && isLoaded
                   ? <GoogleMap mapContainerStyle={{ width: '100%', height: '100%' }} center={coords || DEFAULT_CENTER} zoom={coords ? 14 : 5} onClick={onMapClick}>
@@ -208,7 +397,7 @@ export default function ReportIssue() {
                         attribution='&copy; OpenStreetMap contributors'
                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                       />
-                      <OSMClickHandler onPick={setCoords} />
+                      <OSMClickHandler onPick={pickLocation} />
                       {coords && (
                         <CircleMarker center={coords} radius={8} pathOptions={{ color: '#16a34a', fillColor: '#16a34a', fillOpacity: 0.9 }} />
                       )}
@@ -217,11 +406,11 @@ export default function ReportIssue() {
               </div>
               {!useGoogleMap && (
                 <p style={{ fontSize: 11, color: '#64748b', marginTop: 8 }}>
-                  Google Maps key invalid/missing, using OpenStreetMap fallback.
+                  Google Maps unavailable (missing key / billing / referrer restriction). Using OpenStreetMap fallback.
                 </p>
               )}
               <p style={{ fontSize: 11, color: '#94a3b8', marginTop: 8 }}>
-                Click on the map to pin the exact issue location. Example: near bus stand, river bank, market road.
+                Use My Location, search a place, or click on the map to auto-fill address, city, district, and region.
               </p>
             </div>
 

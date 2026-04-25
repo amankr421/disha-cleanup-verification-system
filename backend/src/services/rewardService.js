@@ -1,6 +1,7 @@
 const Reward = require('../models/Reward');
 const User = require('../models/User');
 const Notification = require('../models/Notification');
+const MonthlyAward = require('../models/MonthlyAward');
 const { emitToUser } = require('../config/socket');
 const { recomputeAndBroadcast } = require('../controllers/rankingController');
 const { POINTS, BADGE_THRESHOLDS } = require('../utils/constants');
@@ -16,7 +17,12 @@ const awardPoints = async (userId, points, type, description, issueId = null) =>
 
     const user = await User.findByIdAndUpdate(
       userId,
-      { $inc: { 'stats.totalPoints': points } },
+      { 
+        $inc: { 
+          'stats.totalPoints': points,
+          'stats.monthlyPoints': points
+        } 
+      },
       { new: true }
     );
 
@@ -277,4 +283,109 @@ const restoreIssueRewards = async (issue, restoredBy = null, reason = 'Issue res
   };
 };
 
-module.exports = { awardPoints, revokeIssueRewards, restoreIssueRewards };
+// Monthly award generation and reset
+const generateMonthlyAwards = async () => {
+  try {
+    const now = new Date();
+    const lastMonth = now.getMonth() === 0 ? 11 : now.getMonth() - 1;
+    const year = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+    
+    // Get top 3 users from last month
+    const topThree = await User.find()
+      .select('_id username stats badges')
+      .where('stats.monthlyPoints').gt(0)
+      .sort({ 'stats.monthlyPoints': -1 })
+      .limit(3);
+
+    const awardTypes = ['gold', 'silver', 'bronze'];
+    const awards = [];
+
+    for (let i = 0; i < topThree.length; i++) {
+      const user = topThree[i];
+      const rank = i + 1;
+      const awardType = awardTypes[i];
+
+      // Create monthly award record
+      const award = await MonthlyAward.create({
+        month: lastMonth + 1,
+        year,
+        rank,
+        userId: user._id,
+        username: user.username,
+        monthlyPoints: user.stats.monthlyPoints,
+        awardType,
+        awardDate: now,
+      });
+
+      // Add badge to user
+      const badgeName = rank === 1 ? 'Monthly Champion' : rank === 2 ? 'Monthly Runner-up' : 'Monthly Third Place';
+      const badgeDesc = `${['March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'January', 'February'][lastMonth]} ${year} - ${badgeName}`;
+      
+      user.badges.push({
+        type: 'monthly_award',
+        name: badgeName,
+        description: badgeDesc,
+        awardedAt: now,
+      });
+
+      await user.save({ validateBeforeSave: false });
+
+      // Add award reference to monthly award
+      award.badgeId = user.badges[user.badges.length - 1]._id;
+      await award.save();
+
+      // Send notification to winner
+      await Notification.create({
+        recipient: user._id,
+        type: 'award_earned',
+        title: `🏆 ${badgeName}!`,
+        message: `Congratulations! You earned ${awardType} award for earning ${user.stats.monthlyPoints} points last month!`,
+        data: { award: award._id, awardType, rank },
+      });
+
+      emitToUser(user._id.toString(), 'notification', {
+        type: 'award_earned',
+        title: `🏆 ${badgeName}!`,
+        message: `Congratulations! You earned ${awardType} award!`,
+      });
+
+      awards.push(award);
+    }
+
+    return { success: true, awardsGenerated: awards.length, winners: awards };
+  } catch (err) {
+    console.error('generateMonthlyAwards error:', err.message);
+    return { success: false, error: err.message };
+  }
+};
+
+// Reset monthly points for all users
+const resetMonthlyPoints = async () => {
+  try {
+    // First, generate awards for last month's top 3
+    const awardResult = await generateMonthlyAwards();
+    console.log('Monthly awards generated:', awardResult);
+
+    // Then reset all users' monthlyPoints
+    const result = await User.updateMany(
+      {},
+      { 
+        $set: { 'stats.monthlyPoints': 0, lastMonthlyReset: new Date() }
+      }
+    );
+
+    console.log(`Monthly points reset for ${result.modifiedCount} users`);
+
+    // Broadcast update to all connected clients
+    recomputeAndBroadcast('monthly_reset').catch((e) => {
+      console.error('ranking broadcast error:', e.message);
+    });
+
+    return { success: true, usersReset: result.modifiedCount, awardsGenerated: awardResult };
+  } catch (err) {
+    console.error('resetMonthlyPoints error:', err.message);
+    return { success: false, error: err.message };
+  }
+};
+
+module.exports = { awardPoints, revokeIssueRewards, restoreIssueRewards, generateMonthlyAwards, resetMonthlyPoints };

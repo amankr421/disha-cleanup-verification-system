@@ -110,13 +110,27 @@ export default function IssueDetail() {
 
   const isPrivilegedRole = ['platform_admin', 'community_admin', 'ngo'].includes(user?.role);
   const isAssignedVolunteer = user && issue.assignedVolunteer?._id === user._id;
+  const isReporter = user && issue.reporter?._id === user._id;
   const canRelease = !!user && !!issue.assignedVolunteer && ['pending', 'in_progress'].includes(issue.status) && (isAssignedVolunteer || isPrivilegedRole);
   const canClaim = !!user && isTaggedMember && !issue.assignedVolunteer && ['pending', 'in_progress'].includes(issue.status);
   const canUpload = !['verified','rejected'].includes(issue.status) && (
     isPrivilegedRole ||
     isAssignedVolunteer ||
-    (!issue.assignedVolunteer && user && issue.reporter?._id === user._id)
+    (!issue.assignedVolunteer && isReporter)
   );
+  const canViewDetailedLocation = !!issue.assignedVolunteer && !!user && (isAssignedVolunteer || isPrivilegedRole || isReporter);
+  const fallbackPostalCode = issue.location?.address?.match(/\b\d{6}\b/)?.[0] || '';
+  const addressCode = issue.location?.postalCode || fallbackPostalCode;
+  const detailedLocation = [
+    issue.location?.address,
+    issue.location?.city,
+    issue.location?.district,
+    issue.location?.region,
+    addressCode ? `PIN ${addressCode}` : null,
+  ].filter(Boolean).join(', ');
+  const mapsLink = issue.location?.coordinates
+    ? `https://www.google.com/maps?q=${issue.location.coordinates.lat},${issue.location.coordinates.lng}`
+    : null;
   const mlScore    = issue.mlVerification?.confidenceScore;
   const color      = STATUS_COLOR[issue.status] || '#64748b';
 
@@ -179,6 +193,19 @@ export default function IssueDetail() {
                 <div style={{ marginTop: 14, fontSize: 13, color: '#334155', background: '#f8fafc', borderRadius: 10, padding: '8px 12px', display: 'inline-flex', gap: 8, alignItems: 'center' }}>
                   <strong>Assigned Member:</strong>
                   <span>{issue.assignedVolunteer.name}</span>
+                </div>
+              )}
+
+              {canViewDetailedLocation && detailedLocation && (
+                <div style={{ marginTop: 14, fontSize: 13, color: '#334155', background: '#ecfeff', border: '1px solid #a5f3fc', borderRadius: 10, padding: '10px 12px' }}>
+                  <strong style={{ display: 'block', marginBottom: 4 }}>Detailed Cleanup Address</strong>
+                  <div style={{ lineHeight: 1.5 }}>{detailedLocation}</div>
+                  {addressCode && <div style={{ marginTop: 4, fontWeight: 700 }}>Address Code / PIN: {addressCode}</div>}
+                  {mapsLink && (
+                    <a href={mapsLink} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 6, color: '#0f766e', fontWeight: 700, textDecoration: 'none' }}>
+                      Open exact location on map
+                    </a>
+                  )}
                 </div>
               )}
 

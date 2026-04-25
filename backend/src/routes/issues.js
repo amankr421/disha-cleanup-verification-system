@@ -3,11 +3,12 @@ const router = express.Router();
 const { protect, authorize } = require('../middleware/auth');
 const { upload } = require('../middleware/upload');
 const {
-  reportIssue, getIssues, getMyIssues, getIssue, claimIssue, releaseClaim, uploadAfterImage, updateStatus, toggleUpvote, addComment,
+  reportIssue, getIssues, getMyIssues, getTaggedIssues, getIssue, claimIssue, releaseClaim, uploadAfterImage, updateStatus, toggleUpvote, addComment,
 } = require('../controllers/issueController');
 
 router.get('/', getIssues);
 router.get('/my', protect, getMyIssues);
+router.get('/tagged', protect, getTaggedIssues);
 router.get('/:id', getIssue);
 
 router.use(protect);

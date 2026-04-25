@@ -53,8 +53,11 @@ const userSchema = new mongoose.Schema({
     issuesResolved: { type: Number, default: 0 },
     cleanupsDone: { type: Number, default: 0 },
     totalPoints: { type: Number, default: 0 },
+    monthlyPoints: { type: Number, default: 0 },
     rank: { type: Number, default: 0 },
+    monthlyRank: { type: Number, default: 0 },
   },
+  lastMonthlyReset: { type: Date, default: null },
   badges: [
     {
       type: { type: String, enum: ['bronze', 'silver', 'gold', 'platinum', 'special'] },
@@ -68,6 +71,10 @@ const userSchema = new mongoose.Schema({
     inApp: { type: Boolean, default: true },
     tagAlerts: { type: Boolean, default: true },
     statusAlerts: { type: Boolean, default: true },
+  },
+  privacyPrefs: {
+    showEmailOnProfile: { type: Boolean, default: false },
+    showLocationOnProfile: { type: Boolean, default: true },
   },
   isActive: { type: Boolean, default: true },
   lastLogin: Date,

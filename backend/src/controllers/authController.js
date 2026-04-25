@@ -124,6 +124,39 @@ const getMe = async (req, res) => {
   res.json({ success: true, user: req.user });
 };
 
+// @desc   Change password for logged-in user
+// @route  PATCH /api/auth/change-password
+const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ success: false, message: 'Current and new password are required' });
+    }
+
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ success: false, message: 'New password must be at least 6 characters' });
+    }
+
+    const user = await User.findById(req.user._id).select('+password');
+    if (!user || !user.password) {
+      return res.status(400).json({ success: false, message: 'Password change is unavailable for this account' });
+    }
+
+    const ok = await user.matchPassword(currentPassword);
+    if (!ok) {
+      return res.status(401).json({ success: false, message: 'Current password is incorrect' });
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    res.json({ success: true, message: 'Password updated successfully' });
+  } catch (err) {
+    next(err);
+  }
+};
+
 const sanitizeUser = (user) => ({
   _id: user._id,
   name: user.name,
@@ -140,4 +173,4 @@ const sanitizeUser = (user) => ({
   followingCount: user.following?.length || 0,
 });
 
-module.exports = { register, login, googleAuth, verifyEmail, getMe };
+module.exports = { register, login, googleAuth, verifyEmail, getMe, changePassword };

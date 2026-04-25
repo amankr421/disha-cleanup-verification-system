@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FiMapPin, FiUsers, FiAward, FiCheckCircle, FiClock, FiBell, FiPlus } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
@@ -14,19 +14,29 @@ const BADGE_COLORS = { bronze: '#cd7f32', silver: '#94a3b8', gold: '#f59e0b', pl
 export default function Dashboard() {
   const { user } = useAuth();
   const { notifications, unreadCount, markRead, markAllRead } = useNotifications() || {};
-  const [myIssues, setMyIssues] = useState([]);
+  const navigate = useNavigate();
+  const [taggedIssues, setTaggedIssues] = useState([]);
   const [rewards, setRewards]   = useState([]);
   const [loading, setLoading]   = useState(true);
 
   useEffect(() => {
     Promise.all([
-      api.get(`/users/${user._id}/issues`),
+      api.get('/issues/tagged?limit=8'),
       api.get('/rewards/my'),
     ]).then(([iss, rew]) => {
-      setMyIssues(iss.data.data || []);
+      setTaggedIssues(iss.data.data || []);
       setRewards(rew.data.data || []);
     }).catch(() => {}).finally(() => setLoading(false));
   }, [user._id]);
+
+  const handleNotificationClick = async (notification) => {
+    if (!notification) return;
+    await markRead?.(notification._id);
+    const issueId = notification?.data?.issueId;
+    if (issueId) {
+      navigate(`/issues/${issueId}`);
+    }
+  };
 
   if (loading) return <Spinner />;
 
@@ -50,20 +60,20 @@ export default function Dashboard() {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 24 }}>
-        {/* Left: My Issues */}
+        {/* Left: Tagged Issues */}
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 700, color: '#1e293b' }}>My Reports</h2>
-            <Link to="/issues" style={{ fontSize: 13, color: '#16a34a', textDecoration: 'none', fontWeight: 600 }}>View all →</Link>
+            <h2 style={{ fontSize: 18, fontWeight: 700, color: '#1e293b' }}>Issues Tagged To My Communities</h2>
+            <Link to="/issues" style={{ fontSize: 13, color: '#16a34a', textDecoration: 'none', fontWeight: 600 }}>Browse all issues →</Link>
           </div>
-          {myIssues.length === 0
+          {taggedIssues.length === 0
             ? <div className="card" style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>
                 <FiMapPin size={32} style={{ marginBottom: 12 }} />
-                <p style={{ fontWeight: 600, marginBottom: 8 }}>No issues reported yet</p>
-                <Link to="/report" className="btn btn-primary" style={{ fontSize: 13 }}><FiPlus /> Report your first issue</Link>
+                <p style={{ fontWeight: 600, marginBottom: 8 }}>No tagged issues for your communities yet</p>
+                <p style={{ fontSize: 13 }}>When someone tags your community in a new report, it will appear here.</p>
               </div>
             : <div style={{ display: 'grid', gap: 16 }}>
-                {myIssues.slice(0, 4).map(issue => <IssueCard key={issue._id} issue={issue} />)}
+                {taggedIssues.slice(0, 4).map(issue => <IssueCard key={issue._id} issue={issue} />)}
               </div>
           }
         </div>
@@ -117,10 +127,11 @@ export default function Dashboard() {
             {notifications?.length === 0
               ? <p style={{ fontSize: 13, color: '#94a3b8', textAlign: 'center', padding: '16px 0' }}>No notifications yet</p>
               : (notifications || []).slice(0, 5).map(n => (
-                  <div key={n._id} onClick={() => markRead(n._id)} style={{ display: 'flex', gap: 10, padding: '8px 0', borderBottom: '1px solid #f1f5f9', cursor: 'pointer', opacity: n.isRead ? 0.6 : 1 }}>
+                  <div key={n._id} onClick={() => handleNotificationClick(n)} style={{ display: 'flex', gap: 10, padding: '8px 0', borderBottom: '1px solid #f1f5f9', cursor: 'pointer', opacity: n.isRead ? 0.6 : 1 }}>
                     {!n.isRead && <div style={{ width: 7, height: 7, background: '#16a34a', borderRadius: '50%', marginTop: 5, flexShrink: 0 }} />}
                     <div style={{ flex: 1 }}>
                       <div style={{ fontSize: 13, fontWeight: n.isRead ? 400 : 600, color: '#1e293b' }}>{n.title}</div>
+                      {n.message && <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{n.message}</div>}
                       <div style={{ fontSize: 11, color: '#94a3b8' }}>{formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}</div>
                     </div>
                   </div>

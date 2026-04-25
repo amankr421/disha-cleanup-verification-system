@@ -116,14 +116,16 @@ export function Login() {
 }
 
 export function Register() {
-  const [form, setForm] = useState({ name: '', username: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', username: '', email: '', password: '', confirmPassword: '' });
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
+  const passwordsMismatch = form.confirmPassword.length > 0 && form.password !== form.confirmPassword;
 
   const handle = async (e) => {
     e.preventDefault();
     if (form.password.length < 6) return toast.error('Password must be at least 6 characters');
+    if (form.password !== form.confirmPassword) return toast.error('Passwords do not match');
     setLoading(true);
     try {
       await register(form.name, form.username, form.email, form.password);
@@ -149,14 +151,15 @@ export function Register() {
       ]}
     >
       <form onSubmit={handle} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {[['Name','text','Full name','name'],['Username','text','unique_username','username'],['Email','email','you@example.com','email'],['Password','password','Min. 6 characters','password']].map(([label,type,placeholder,key]) => (
+        {[['Name','text','Full name','name'],['Username','text','unique_username','username'],['Email','email','you@example.com','email'],['Password','password','Min. 6 characters','password'],['Confirm Password','password','Re-enter password','confirmPassword']].map(([label,type,placeholder,key]) => (
           <div key={key}>
             <label style={{ fontSize: 13, fontWeight: 600, color: '#475569', display: 'block', marginBottom: 6 }}>{label}</label>
             <input className="input" type={type} required placeholder={placeholder}
               value={form[key]} onChange={e => setForm(p => ({ ...p, [key]: e.target.value }))} />
           </div>
         ))}
-        <button className="btn btn-primary" type="submit" disabled={loading} style={{ marginTop: 6, padding: '12px', justifyContent: 'center' }}>
+        {passwordsMismatch && <p style={{ margin: 0, fontSize: 12, color: '#dc2626' }}>Password and Confirm Password must match.</p>}
+        <button className="btn btn-primary" type="submit" disabled={loading || passwordsMismatch} style={{ marginTop: 6, padding: '12px', justifyContent: 'center' }}>
           {loading ? 'Creating account...' : 'Create Account'}
         </button>
         <p style={{ textAlign: 'center', fontSize: 13, color: '#94a3b8' }}>

@@ -20,6 +20,7 @@ import CommunityDetail from './pages/CommunityDetail';
 import CreateCommunity from './pages/CreateCommunity';
 import Leaderboard   from './pages/Leaderboard';
 import Profile       from './pages/Profile';
+import Settings      from './pages/Settings';
 import NGODashboard  from './pages/NGODashboard';
 import AdminPanel    from './pages/AdminPanel';
 import NotFound      from './pages/NotFound';
@@ -61,6 +62,7 @@ export default function App() {
 
           {/* Protected */}
           <Route path="/dashboard"   element={<PrivateRoute><Dashboard /></PrivateRoute>} />
+          <Route path="/settings"    element={<PrivateRoute><Settings /></PrivateRoute>} />
           <Route path="/report"      element={<PrivateRoute><ReportIssue /></PrivateRoute>} />
           <Route path="/communities/new" element={<PrivateRoute><CreateCommunity /></PrivateRoute>} />
           <Route path="/profile"     element={<PrivateRoute><Profile /></PrivateRoute>} />
