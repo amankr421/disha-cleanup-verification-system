@@ -1,5 +1,7 @@
 # DISHA | Phase 2 compatibility report
 
+> Historical references to `phase2/` use the [preserved experiment sources](https://github.com/amankr421/disha-cleanup-verification-system/tree/2f72831f3c01c62a1617110d9b4fb978a722b87f/phase2). Reproduce those steps in a separate checkout of `2f72831`.
+
 20 December 2026 UTC · `cloudflare-migration` · baseline `984c4e7` · compatibility prototypes only
 
 **Recommendation — approve development of the data and authentication adapters only after reviewing these results. Keep production on hold.** Local D1 preserved the entire observed dataset. The short hosted trial supports using a private Durable Object for bcrypt and browser-to-Cloudinary signed uploads. Direct bcrypt and maximum-size multipart parsing exceeded the Free HTTP CPU budget. Keep admin review authoritative. No model has sufficient validation for automatic approval.
@@ -36,7 +38,7 @@ Local and remote tests passed GET health 200, dynamic POST JSON 200, existing JW
 
 | Component | Decision for the existing API |
 |---|---|
-| Router paths and contracts | Keep all 57 route contracts from the [Phase 1 matrix](CLOUDFLARE_ARCHITECTURE.md). Only representative probes ran. Replace model imports behind repositories before loading real routers. |
+| Router paths and contracts | Keep all 57 route contracts from the [Phase 1 matrix](../CLOUDFLARE_ARCHITECTURE.md). Only representative probes ran. Replace model imports behind repositories before loading real routers. |
 | Middleware | Reused `middleware/errorHandler.js` and `utils/constants.js` directly. Retain role checks, JWT semantics, CORS, Helmet and JSON parsing. Replace Mongoose lookups, process-local rate limits and Mongo error translations, and avoid sensitive logging. |
 | Controllers and business logic | Reuse normalization, visibility, validation, status policy, reward amounts, badge thresholds, ranking formulas and response serialization. Extract D1 queries from auth, users, community, issue, admin, rewards, ranking, notification and NGO handlers. Preserve claim exclusivity, clawback and restoration with guarded transactional writes. |
 | Process services | Replace DB startup/admin bootstrap, Socket.IO transport, cron, Multer storage and Python loopback requests. Native WebSocket hibernation, scheduled monthly close and mail delivery were outside these tests. |
@@ -115,7 +117,7 @@ MokshaYatra shares the account. Separate Worker names do not isolate account quo
 
 ## 6. Files and reproduction
 
-All implementation files are confined to [phase2](phase2/).
+All implementation files are confined to [phase2](https://github.com/amankr421/disha-cleanup-verification-system/tree/2f72831f3c01c62a1617110d9b4fb978a722b87f/phase2).
 
 | Files | Purpose |
 |---|---|

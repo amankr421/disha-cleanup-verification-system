@@ -1,6 +1,8 @@
 # MongoDB → Cloudflare D1 | Preservation plan
 
-Use one DISHA-specific D1 database per environment. Keep related records together for atomic writes. This is a proposed schema and runbook. No dump, SQL migration or remote database was created.
+Production uses D1. The [versioned migrations](../worker/migrations) define the schema and the [conversion code](../worker/tools/conversion.mjs) maps MongoDB documents to relational rows. The [deployment report](archive/PHASE_6_DEPLOYMENT_REPORT.md) records the completed import. Follow the [rollback guide](DEPLOYMENT_ROLLBACK_GUIDE.md) for recovery.
+
+The original planning estimates and proposed procedures below predate cutover. Do not rerun the initial import on a live database.
 
 ## Read-only baseline · 20 December 2026
 

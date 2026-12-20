@@ -1,6 +1,6 @@
 # DISHA production maintenance
 
-Deployed 20 December 2026 from `cloudflare-migration`. [Public site](https://disha-cleanup.pages.dev/) · [Admin](https://disha-cleanup.pages.dev/admin-login) · [Worker fallback](https://disha.aman06052004.workers.dev) · [Health](https://disha.aman06052004.workers.dev/health) · [Production config](worker/production.json) · [Rollback](DEPLOYMENT_ROLLBACK_GUIDE.md).
+Deployed 20 December 2026 from `cloudflare-migration`. [Public site](https://disha-cleanup.pages.dev/) · [Admin](https://disha-cleanup.pages.dev/admin-login) · [Worker fallback](https://disha.aman06052004.workers.dev) · [Health](https://disha.aman06052004.workers.dev/health) · [Production config](../worker/production.json) · [Rollback](DEPLOYMENT_ROLLBACK_GUIDE.md).
 
 ## Operating boundaries
 

@@ -29,7 +29,6 @@ frontend/node_modules/.cache/
 *.sql
 !worker/migrations/*.sql
 !worker/test/rollback.sql
-!phase2/0001_local.sql
 *.db
 *.ndjson
 *.bson.gz

@@ -1,6 +1,14 @@
-# DISHA | Target architecture
+# DISHA architecture
 
-Proposed for review only. Keep the existing React experience and a single DISHA-specific workers.dev origin.
+[Cloudflare Pages](https://disha-cleanup.pages.dev/) serves the React application. The browser calls the [production Worker](../worker/production.json) at `https://disha.aman06052004.workers.dev/api` and connects to `wss://disha.aman06052004.workers.dev/ws`. The Worker also serves a fallback SPA with a relative API path.
+
+- [Worker entry point](../worker/src/index.js) checks browser origins, applies rate limits and routes requests through the Auth Durable Object to Express and D1. The Updates Durable Object broadcasts refresh signals. Clients request protected data separately using their JWT.
+- [Cloudinary uploads](../worker/src/media.js) use signed upload requests. [Advisory verification](../worker/src/advisory.js) records model feedback for manual review. Only the final review can approve a cleanup.
+- [Scheduled jobs](../worker/src/jobs.js) handle monthly awards and recurring housekeeping. See the [schema](../worker/migrations), [maintenance guide](PRODUCTION_MAINTENANCE_GUIDE.md) and [rollback guide](DEPLOYMENT_ROLLBACK_GUIDE.md).
+
+## Original design and API contract
+
+The sections below preserve the design proposed during feasibility review. The single-origin design and socket ticket proposal predate the deployed Pages and refresh-signal architecture. Use the [current workflow tests](../worker/test/workflows.mjs) to verify route behavior.
 
 ```text
 React browser

@@ -2,7 +2,7 @@
 
 **Phase 1 ends with these documents.** Approval of the plan would allow the agreed next phase only. No commands below have been run against Cloudflare. No paid service, separate hosting provider, image transfer or change to MokshaYatra is proposed.
 
-Read [feasibility and costs](CLOUDFLARE_FEASIBILITY.md), [architecture and route coverage](CLOUDFLARE_ARCHITECTURE.md), [data preservation](DATABASE_MIGRATION_PLAN.md) and [verification choices](ML_DEPLOYMENT_PLAN.md) together.
+Read [feasibility and costs](CLOUDFLARE_FEASIBILITY.md), [architecture and route coverage](../CLOUDFLARE_ARCHITECTURE.md), [data preservation](../DATABASE_MIGRATION_PLAN.md) and [verification choices](ML_DEPLOYMENT_PLAN.md) together.
 
 ## Approval decisions
 
@@ -37,4 +37,4 @@ Store secret values outside Git and frontend bundles. Use separate session, Clou
 - **Security** — require negative tests for cross-user edits, private profile leaks, forged room joins, unauthenticated callbacks, stale tickets, replayed uploads, ownership mismatch, unsafe image URLs and duplicate commands. Test malformed inputs, bounded search, headers, CORS, secret redaction, rate limits and data isolation. No password or reset material in responses.
 - **Functional** — anonymous browsing, profile privacy, follow, settings, reports, location search, filters, pagination, join/leave, competing claims, release, comments, likes, uploads, decisions, tags, unread counts, activity, rank refresh, winner history, NGO CSV, admin moderation and deletion cycle. Test direct deep links, browser back, mobile layout, slow connections and provider failures.
 - **Data and operations** — verify every reference and score against the frozen manifest, duplicate-free retry, simultaneous admin/ML processing, delayed cron, quota rejection, D1 unavailability, WebSocket recovery, rollback with post-cutover writes and disabled purge during rehearsal. Record actual reads, writes, storage, requests, DO GB-s, neurons and Cloudinary usage. Approve only with measured headroom under shared Free limits.
-- **Stop conditions** — unexplained data or image difference, authentication/authorization failure, unapproved feature loss, unexpected billing exposure, broken manual review, unsafe rollback or another project's resource in the target list. Keep localhost available. Freeze writes if already live and use the [rollback procedure](DATABASE_MIGRATION_PLAN.md).
+- **Stop conditions** — unexplained data or image difference, authentication/authorization failure, unapproved feature loss, unexpected billing exposure, broken manual review, unsafe rollback or another project's resource in the target list. Keep localhost available. Freeze writes if already live and use the [rollback procedure](../DATABASE_MIGRATION_PLAN.md).

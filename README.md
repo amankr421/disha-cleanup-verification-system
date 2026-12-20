@@ -2,7 +2,7 @@
 
 **Digital Intelligence for Sustainable Human Action**
 
-[Open the official website](https://disha-cleanup.pages.dev/) · [Maintenance](PRODUCTION_MAINTENANCE_GUIDE.md) · [Rollback](DEPLOYMENT_ROLLBACK_GUIDE.md)
+[Open the official website](https://disha-cleanup.pages.dev/) · [Maintenance](docs/PRODUCTION_MAINTENANCE_GUIDE.md) · [Rollback](docs/DEPLOYMENT_ROLLBACK_GUIDE.md)
 
 DISHA helps residents report litter and coordinate cleanups with local communities. A report pairs a location with a photo. Volunteers claim the work and submit an after photo. An administrator reviews the evidence before DISHA awards cleanup points.
 
@@ -32,20 +32,21 @@ The Worker accepts browser requests from the configured production origins. Sess
 
 DISHA checks for duplicate evidence, prepares the image pair and validates the model's structured response. Gemma can flag remaining waste, uncertain scene matches, partial cleanup, reversed evidence or poor image quality. A visual match cannot prove geographic location. Reviewers should inspect both photos, especially when camera angle or lighting changes.
 
-**Only an administrator can approve or reject a cleanup.** Duplicate requests, unavailable inference, exhausted budgets and inconclusive results cannot grant rewards. See the [evaluation report](PHASE_4_AI_INTEGRATION_REPORT.md) for examples and limitations.
+**Only an administrator can approve or reject a cleanup.** Duplicate requests, unavailable inference, exhausted budgets and inconclusive results cannot grant rewards. See the [evaluation report](docs/archive/PHASE_4_AI_INTEGRATION_REPORT.md) for examples and limitations.
 
 ## Repository guide
 
 | Path | Purpose |
 | --- | --- |
-| [frontend](frontend/) | Shared React application |
-| [worker/src](worker/src/) | API, authentication, jobs, notifications and advisory verification |
-| [worker/migrations](worker/migrations/) | Versioned D1 schema |
-| [worker/test](worker/test/) | API contracts, migration checks, isolated browser scenarios and live smoke checks |
-| [worker/tools](worker/tools/) | Release checks, migration utilities and backup tooling |
-| [backend](backend/) | Original Express/MongoDB API. The Worker imports shared constants and tests use its route definitions. |
-| [ml-service](ml-service/) | Original Python service and training tools for localhost |
-| [phase2](phase2/) | Compatibility experiments and evaluation fixtures retained for reproducibility |
+| [frontend](frontend) | Shared React application |
+| [worker/src](worker/src) | API, authentication, jobs, notifications and advisory verification |
+| [worker/migrations](worker/migrations) | Versioned D1 schema |
+| [worker/test](worker/test) | API contracts, migration checks, isolated browser scenarios and live smoke checks |
+| [worker/tools](worker/tools) | Release checks, migration utilities and backup tooling |
+| [backend](backend) | Original Express/MongoDB API. The Worker imports shared constants and tests use its route definitions. |
+| [ml-service](ml-service) | Original Python service and training tools for localhost |
+| [docs](docs) | [Architecture](docs/CLOUDFLARE_ARCHITECTURE.md), [database migration](docs/DATABASE_MIGRATION_PLAN.md), maintenance and rollback guides |
+| [docs/archive](docs/archive) | Feasibility studies, original plans and completed phase reports |
 
 `main` is the validated Cloudflare source. `cloudflare-migration` is the release worktree branch used by the deployment tools. [legacy-localhost](https://github.com/amankr421/disha-cleanup-verification-system/tree/legacy-localhost) preserves the original committed application and setup guide.
 
@@ -90,7 +91,7 @@ Open [localhost:3000](http://localhost:3000). Use the exact hostname for the con
 | Operational controls | `ENABLE_ADVISORY`, `AI_DAILY_NEURONS`, `AI_USER_DAILY`, `ENABLE_PURGE` |
 | Local migration and operator tools | `DISHA_ENV` points to an owner-controlled environment file. `MONGO_URI` is needed for migration rehearsal. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are used only for authorized admin checks. |
 
-Treat all React variables as public. Keep secrets, database exports and backup keys outside Git. Google sign-in and email recovery require provider configuration. See the [setup steps](PRODUCTION_MAINTENANCE_GUIDE.md) before enabling them.
+Treat all React variables as public. Keep secrets, database exports and backup keys outside Git. Google sign-in and email recovery require provider configuration. See the [setup steps](docs/PRODUCTION_MAINTENANCE_GUIDE.md) before enabling them.
 
 ## Validate and release
 
@@ -108,9 +109,9 @@ node tools/release.mjs check-pages
 npx.cmd wrangler deploy --dry-run -c production.json
 ```
 
-Stop on any failure. For an authorized release, follow the [Worker and Pages release procedure](PRODUCTION_MAINTENANCE_GUIDE.md). Update the compatible Worker first, then upload `worker/dist/pages` to the existing Pages project. Keep the fallback build in `frontend/build`. Never import a staging seed or rerun the initial database import against live D1.
+Stop on any failure. For an authorized release, follow the [Worker and Pages release procedure](docs/PRODUCTION_MAINTENANCE_GUIDE.md). Update the compatible Worker first, then upload `worker/dist/pages` to the existing Pages project. Keep the fallback build in `frontend/build`. Never import a staging seed or rerun the initial database import against live D1.
 
-Verify [API health](https://disha.aman06052004.workers.dev/health), public totals and navigation on desktop and mobile. Use the [rollback guide](DEPLOYMENT_ROLLBACK_GUIDE.md) if validation fails.
+Verify [API health](https://disha.aman06052004.workers.dev/health), public totals and navigation on desktop and mobile. Use the [rollback guide](docs/DEPLOYMENT_ROLLBACK_GUIDE.md) if validation fails.
 
 ## Credits
 

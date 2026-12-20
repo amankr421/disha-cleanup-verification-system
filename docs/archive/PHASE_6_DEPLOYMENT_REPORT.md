@@ -19,7 +19,7 @@
 
 ## Backup and production import
 
-A Windows user-protected encrypted backup was created at 13:09:34.998 UTC and decrypted successfully. A second source scan matched the ordered raw BSON documents. See [recovery procedure](DEPLOYMENT_ROLLBACK_GUIDE.md). The live read-only count was checked independently of Phase 5. Both a local normalized reconstruction and a separate parameterized replay passed before remote writing.
+A Windows user-protected encrypted backup was created at 13:09:34.998 UTC and decrypted successfully. A second source scan matched the ordered raw BSON documents. See [recovery procedure](../DEPLOYMENT_ROLLBACK_GUIDE.md). The live read-only count was checked independently of Phase 5. Both a local normalized reconstruction and a separate parameterized replay passed before remote writing.
 
 | Collection | Source | Production readback |
 |---|---:|---:|
@@ -32,13 +32,13 @@ A Windows user-protected encrypted backup was created at 13:09:34.998 UTC and de
 | Monthly awards | 0 | 0 |
 | **Total** | **536** | **536** |
 
-[Import tool](worker/tools/production-import.mjs) checked the destination, both migrations and empty tables. It wrote 1,282 normalized rows in 26 batches. D1 reported 4,092 row writes including indexes. Batches were individually committed, not a single cross-batch transaction. Before opening traffic all 38 application table counts matched and reverse conversion of all seven collections matched every source document after normalizing BSON IDs to strings and dates to UTC. Foreign-key checks and notification target checks returned zero broken relationships. Source remained unchanged. All ten cost-12 password hashes, all IDs, timestamps, 28 soft-deleted issues and 92 unique image references including public IDs were retained. One legacy noncanonical ranking remains archived. A prelaunch D1 recovery bookmark was saved privately.
+[Import tool](../../worker/tools/production-import.mjs) checked the destination, both migrations and empty tables. It wrote 1,282 normalized rows in 26 batches. D1 reported 4,092 row writes including indexes. Batches were individually committed, not a single cross-batch transaction. Before opening traffic all 38 application table counts matched and reverse conversion of all seven collections matched every source document after normalizing BSON IDs to strings and dates to UTC. Foreign-key checks and notification target checks returned zero broken relationships. Source remained unchanged. All ten cost-12 password hashes, all IDs, timestamps, 28 soft-deleted issues and 92 unique image references including public IDs were retained. One legacy noncanonical ranking remains archived. A prelaunch D1 recovery bookmark was saved privately.
 
 After public tests the same collection counts were observed, with zero staging email markers, staging public IDs, advisory runs or queued emails. Successful admin logins naturally changed production login timestamps. The localhost database is no longer the live write target.
 
 ## Actual public verification
 
-[Production smoke suite](worker/test/production.mjs) used installed Chrome desktop at 1440 × 950 and mobile emulation at 390 × 844. External requests were restricted to DISHA and Cloudinary images. Browser tests cannot establish physical-device behavior, actual GPS, external map rendering or complete visual parity.
+[Production smoke suite](../../worker/test/production.mjs) used installed Chrome desktop at 1440 × 950 and mobile emulation at 390 × 844. External requests were restricted to DISHA and Cloudinary images. Browser tests cannot establish physical-device behavior, actual GPS, external map rendering or complete visual parity.
 
 | Check | Production evidence |
 |---|---|
@@ -48,7 +48,7 @@ After public tests the same collection counts were observed, with zero staging e
 | Security | Anonymous /admin redirected to login. Protected admin API, invalid JWT, unsigned upload-intent request, anonymous report and anonymous community creation returned 401. Disallowed origin returned 403. Empty registration and login returned 400. Public issue data omitted detailed coordinates, reporter emails, deleted records and staging references. Public email lookup respects sharing preferences. |
 | WebSockets | Chrome clients attempted /ws. An independent live browser handshake opened successfully and a disallowed client message closed with code 1008. Actual notification fan-out from a new production mutation was not tested. |
 | Cloudinary | Read existing before and after URLs, both HTTP 200, 29,561 and 24,240 bytes. Provider readback verified signed mode, overwrite false and formats JPG/JPEG, PNG and WebP. Server enforces authenticated intent ownership, expiry, single use, file declarations up to 10 MiB, signed transformation to at most 1200 × 900, stored metadata verification and 12 intents per user per 15 minutes. No new production upload. Provider enforcement of the original byte count before transformation was not established. |
-| Providers | Google sign-in is hidden. Google API and password recovery API returned 503 as expected. No Google client ID or usable SMTP login was supplied. OAuth, verification and recovery mail delivery remain unverified. [Exact configuration steps](PRODUCTION_MAINTENANCE_GUIDE.md). |
+| Providers | Google sign-in is hidden. Google API and password recovery API returned 503 as expected. No Google client ID or usable SMTP login was supplied. OAuth, verification and recovery mail delivery remain unverified. [Exact configuration steps](../PRODUCTION_MAINTENANCE_GUIDE.md). |
 | Pending genuine workflow | A real new user, actual report, new signed upload, community creation and joining, claim, cleanup submission, Gemma inference, reviewer approval and rejection, new rewards and notification delivery remain untested on production. No artificial evidence or decisions were introduced to claim success. [Phase 5](PHASE_5_PRODUCTION_READINESS_REPORT.md) covers staging only. |
 
 Local regression rerun passed 57/57 original route contracts, billing guard simulations, authentication, membership, ownership, privacy, ranking, moderation, JWT and rate limit tests. Two disposable import/rollback cycles passed. The production build and Wrangler dry run succeeded. Worker dry-run bundle was 388.94 KiB gzip. CRA still reports outdated Browserslist data and fs.F_OK deprecation.
@@ -63,4 +63,4 @@ The standard account returned no subscriptions. Cloudinary reported Free and 0.2
 
 ## Handoff
 
-Follow the [maintenance guide](PRODUCTION_MAINTENANCE_GUIDE.md) for credentials, consent, safe updates, quota checks and operational ownership. See the [rollback guide](DEPLOYMENT_ROLLBACK_GUIDE.md) before any restore. Keep the encrypted archive, protected JWT key, local credentials and D1 bookmarks private. Never rerun the migration on live data.
+Follow the [maintenance guide](../PRODUCTION_MAINTENANCE_GUIDE.md) for credentials, consent, safe updates, quota checks and operational ownership. See the [rollback guide](../DEPLOYMENT_ROLLBACK_GUIDE.md) before any restore. Keep the encrypted archive, protected JWT key, local credentials and D1 bookmarks private. Never rerun the migration on live data.
