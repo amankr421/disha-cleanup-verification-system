@@ -1,0 +1,10 @@
+.wrangler/
+.private/
+.dev.vars*
+dist/
+*.log
+*.sqlite*
+.env*
+*.tmp
+live.jsonc
+live-key*
