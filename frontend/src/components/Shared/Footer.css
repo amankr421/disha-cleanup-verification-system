@@ -1,0 +1,59 @@
+.disha-end {
+  margin-top: auto;
+  color: #c3d9d0;
+  background: linear-gradient(110deg, #0c372d, #092c26 68%, #103b30);
+  font: 14px/1.6 Inter, Arial, sans-serif;
+}
+.end-wrap { width: min(1160px, 88%); margin: auto }
+.end-links {
+  display: grid;
+  grid-template-columns: 1.6fr .85fr 1fr 1.2fr;
+  gap: clamp(24px, 4vw, 66px);
+  padding-block: 46px 36px;
+}
+.disha-end a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: color .2s, background .2s, transform .2s, border-color .2s;
+}
+.disha-end a:hover { color: #cbf4a1 }
+.disha-end a:focus-visible { outline: 2px solid #cbf4a1; outline-offset: 4px }
+.disha-end .end-logo { color: white; font-size: 21px; font-weight: 800; letter-spacing: .02em; gap: 11px }
+.end-logo svg { width: 36px; height: 36px; background: linear-gradient(135deg,#16a34a,#15803d); padding: 8px; border-radius: 10px }
+.end-brand p { margin: 12px 0 14px; max-width: 300px; line-height: 1.65 }
+.disha-end .end-repo { color: #d7f6b8; font-size: 13px; font-weight: 600 }
+.end-repo svg { font-size: 16px }
+.end-repo:hover svg:last-child { transform: translate(1px,-1px) }
+.end-links nav { display: flex; flex-direction: column; align-items: flex-start; gap: 9px }
+.end-links h3 { font-size: 14px; font-weight: 700; color: white; margin: 3px 0 5px }
+.end-developer { border-left: 1px solid #ffffff29; padding-left: clamp(24px, 3vw, 48px); align-self: center }
+.end-developer p { font-size: 13px; color: #c3d9d0 }
+.end-developer strong { display: block; color: #fff; font-size: 21px; font-weight: 600; letter-spacing: -.025em; margin-top: 3px }
+.end-social { display: flex; gap: 10px; margin-top: 17px }
+.end-social a { border: 1px solid #ffffff47; color: #f1fbf4; font-size: 18px; width: 40px; height: 40px; justify-content: center; border-radius: 50% }
+.end-social a:hover, .end-social a:focus-visible { transform: translateY(-3px); background: #cdf3a9; color: #0b352b; border-color: #cdf3a9 }
+.end-line { border-top: 1px solid #ffffff29; display: flex; gap: 12px 24px; align-items: center; padding: 19px 0 22px; color: #aac8bd; font-size: 12px }
+.end-line a:last-child { margin-left: auto }
+@media (max-width: 960px) {
+  .end-links { grid-template-columns: 1.6fr 1fr 1.1fr; gap: 26px }
+  .end-developer { grid-column: 1 / -1; border: 0; border-top: 1px solid #ffffff29; padding: 20px 0 0; display: flex; align-items: center; justify-content: space-between }
+  .end-social { margin: 0 }
+  .end-links { padding-block: 36px 22px }
+}
+@media (max-width: 660px) {
+  .end-links { grid-template-columns: 1fr 1.15fr; gap: 22px 12px }
+  .end-brand { grid-column: 1 / -1 }
+  .end-brand p { max-width: 400px }
+  .end-links nav { gap: 0 }
+  .end-links nav a { min-height: 35px; font-size: 13px }
+  .end-developer { flex-wrap: wrap; gap: 14px }
+  .end-line { flex-wrap: wrap; gap: 10px }
+  .end-line a:first-of-type { order: 1; width: 100% }
+}
+@media (prefers-reduced-motion: reduce) {
+  .disha-end a { transition: none }
+  .end-social a:hover, .end-social a:focus-visible { transform: none }
+}

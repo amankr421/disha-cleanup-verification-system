@@ -1,0 +1,176 @@
+.field-guide {
+  --ink: #103d32;
+  --accent: #137149;
+  --muted: #4d665f;
+  --line: #d0e1d7;
+  --paper: #f4f8f3;
+  font-family: Inter, Arial, sans-serif;
+  color: var(--ink);
+  background: #fff;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.fg-wrap { width: min(1160px, 88%); margin: auto; padding-block: clamp(52px, 6vw, 88px) }
+.field-guide h2 { font-size: clamp(28px, 3vw, 39px); line-height: 1.14; letter-spacing: -.045em; font-weight: 700; text-wrap: balance }
+.field-guide h3 { font-size: 20px; line-height: 1.35; letter-spacing: -.025em }
+.field-guide p { color: var(--muted); margin: 12px 0 0; text-wrap: pretty }
+.fg-label { display: flex; align-items: center; gap: 12px; text-transform: uppercase; font-size: 11px; font-weight: 800; letter-spacing: .16em; color: var(--accent); margin-bottom: 16px }
+.fg-label::before { content: ''; width: 32px; height: 2px; background: currentColor }
+.field-guide a { text-decoration: none; color: inherit }
+.field-guide button { cursor: pointer; font: inherit; border: none; background: transparent; color: inherit }
+.field-guide :focus-visible { outline: 3px solid #2cac80; outline-offset: 4px }
+.field-guide .fg-action { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 14px; font-weight: 700; color: var(--accent); padding-block: 5px }
+.fg-action svg, .fg-entry > svg { transition: transform .24s }
+.fg-action:hover svg { transform: translateX(5px) }
+.fg-story { display: grid; grid-template-columns: 1.55fr 1fr; align-items: center; gap: 7% }
+.fg-photo { aspect-ratio: 1.5; position: relative; isolation: isolate; overflow: hidden; background: var(--paper); border-radius: 12px; display: grid; place-items: center; text-align: center }
+.fg-photo img, .fg-photo input { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.fg-photo .fg-before { clip-path: inset(0 calc(100% - var(--split)) 0 0) }
+.fg-photo input { opacity: 0; cursor: ew-resize; z-index: 2; margin: 0; touch-action: pan-y }
+.fg-photo:focus-within { outline: 3px solid var(--accent); outline-offset: 4px }
+.fg-tag { position: absolute; top: 16px; left: 16px; background: #0c211eab; color: white; border-radius: 4px; padding: 5px 12px; font-weight: 600; font-size: 12px }
+.fg-tag.right { left: auto; right: 16px }
+.fg-handle { position: absolute; top: 0; left: var(--split); width: 2px; height: 100%; background: #fff; transform: translateX(-50%); box-shadow: 0 0 8px #001d1544 }
+.fg-handle span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; background: white; border-radius: 50%; box-shadow: 0 3px 15px #001d1540 }
+.fg-location, .fg-controls, .fg-controls span { display: flex; align-items: center; gap: 9px }
+.fg-location { margin: 18px 0; text-transform: capitalize; color: var(--accent); font-size: 14px; font-weight: 600 }
+.fg-detail p { max-width: 385px }
+.fg-controls { margin-top: 30px; gap: 12px }
+.fg-controls button { scroll-margin-block: 110px; border: 1px solid #b5cfc1; border-radius: 50%; display: grid; place-items: center; width: 44px; height: 44px; transition: background .2s, color .2s; font-size: 19px }
+.fg-controls button:hover { color: white; background: var(--ink) }
+.fg-controls span { margin-left: 10px; font-size: 13px; font-variant-numeric: tabular-nums }
+.fg-controls i { height: 1px; width: 52px; background: #9bb6a9 }
+.fg-metrics { display: grid; grid-template-columns: 1.55fr repeat(3, 1fr); margin-top: 54px; border-top: 1px solid var(--line); padding-top: 34px; align-items: center }
+.fg-metrics div + div { padding-left: 20%; border-left: 1px solid var(--line) }
+.fg-metrics p, .fg-metrics span { font-size: 14px; margin-top: 4px; color: var(--muted); display: block }
+.fg-metrics strong { font-size: 36px; line-height: 1.15; letter-spacing: -.05em; font-weight: 600; color: var(--accent) }
+.fg-roles, .fg-faq { background: var(--paper) }
+.fg-three, .fg-columns { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 44px }
+.fg-three > div { padding-right: 14%; display: flex; flex-direction: column; align-items: flex-start }
+.fg-three > div + div { border-left: 1px solid var(--line); padding-left: 13% }
+.fg-three > div:last-child { padding-right: 0 }
+.fg-three > div > svg { color: var(--accent); margin-bottom: 20px; stroke-width: 1.6 }
+.fg-three p { flex: 1; max-width: 330px }
+.fg-flow { background: #103e34; color: #fff }
+.fg-flow .fg-label, .fg-flow li svg { color: #b7eb90 }
+.fg-flow ol { display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; margin-top: 44px; padding: 0 }
+.fg-flow li { position: relative; padding-right: 12% }
+.fg-flow li:last-child { padding-right: 0 }
+.fg-flow li:not(:last-child)::after { content: ''; position: absolute; top: 12px; left: 46px; right: 18px; border-top: 1px dashed #80bda1 }
+.fg-flow h3 { font-size: 18px; margin-top: 14px }
+.fg-flow p { color: #c7ded4; font-size: 14px; margin-top: 8px }
+.fg-flow .fg-note { border-top: 1px solid #ffffff36; margin-top: 36px; padding-top: 24px; display: flex; gap: 12px; align-items: flex-start; color: #edf9f1 }
+.fg-note svg { flex-shrink: 0; margin-top: 4px; color: #b7eb90 }
+.fg-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9% }
+.fg-spot h3 { padding-bottom: 18px; border-bottom: 2px solid var(--ink); font-size: 18px }
+.fg-entry { display: flex; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); gap: 16px; min-height: 60px }
+.fg-entry b, .fg-entry div { min-width: 0; overflow-wrap: anywhere; font-weight: 600 }
+.fg-entry div { margin-block: 12px }
+.fg-entry small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; white-space: nowrap }
+.fg-entry > small, .fg-entry div + svg { margin-left: auto }
+.fg-entry > svg { flex: none }
+.fg-entry:hover { color: var(--accent) }
+.fg-entry:hover > svg { transform: translate(2px,-2px) }
+.fg-monogram { width: 46px; height: 46px; border-radius: 50%; background: #def1dc; color: var(--accent); display: grid; place-items: center; font-size: 20px; font-weight: 700; text-transform: uppercase; flex: none }
+.fg-entry:nth-child(3) .fg-monogram { background: #fff1cc; color: #855b21 }
+.fg-rank { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600 }
+.fg-faq .fg-wrap { display: grid; grid-template-columns: 35% 1fr; gap: 8% }
+.fg-faq h2 { max-width: 350px }
+.fg-answer { border-bottom: 1px solid #c5d8ce }
+.fg-answer:first-child { border-top: 1px solid #c5d8ce }
+.fg-answer h3 { font-size: 16px; font-weight: 600 }
+.fg-answer button { scroll-margin-block: 100px; width: 100%; text-align: left; padding: 21px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; letter-spacing: -.015em }
+.fg-answer button:hover, .fg-answer [aria-expanded=true] { color: var(--accent) }
+.fg-answer svg { flex: none; font-size: 21px; color: var(--accent); transition: transform .25s }
+.fg-answer [aria-expanded=true] svg { transform: rotate(45deg) }
+.fg-answer > div { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s ease }
+.fg-answer > [aria-hidden=false] { grid-template-rows: 1fr }
+.fg-answer > div > div { overflow: hidden }
+.fg-answer p { margin: 0 6% 22px 0; font-size: 15px }
+.fg-cta { background: #e0efcd; overflow: hidden }
+.fg-cta .fg-wrap { padding-block: 0; display: grid; grid-template-columns: 43% 57%; align-items: center }
+.fg-cta .fg-wrap > div { z-index: 1; padding-block: 52px }
+.fg-cta p { max-width: 410px; color: #34584a }
+.fg-cta img { width: max(119%, calc(103% + 50vw - 578px)); height: auto; align-self: end; margin-left: -3% }
+.fg-buttons { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap }
+.fg-buttons a { padding: 13px 19px; border: 1px solid var(--ink); border-radius: 7px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 9px; transition: transform .2s, box-shadow .2s }
+.fg-buttons a:first-child { background: var(--ink); color: white }
+.fg-buttons a:hover { transform: translateY(-2px); box-shadow: 0 5px 14px #103d3224 }
+@media (max-width: 1020px) {
+  .fg-wrap { width: 91% }
+  .fg-story { gap: 5%; grid-template-columns: 1.25fr 1fr }
+  .fg-photo { aspect-ratio: 1.15 }
+  .fg-controls { margin-top: 16px }
+  .fg-three > div { padding-right: 8% }
+  .fg-three > div + div { padding-left: 8% }
+  .fg-columns { gap: 5% }
+  .fg-faq .fg-wrap { gap: 5% }
+  .fg-cta .fg-wrap { grid-template-columns: 49% 51% }
+  .fg-buttons a { font-size: 13px; padding: 12px }
+  .fg-metrics div + div { padding-left: 12% }
+}
+@media (max-width: 800px) {
+  .fg-wrap { width: 88% }
+  .fg-story, .fg-columns, .fg-faq .fg-wrap, .fg-cta .fg-wrap { grid-template-columns: minmax(0,1fr); gap: 32px }
+  .fg-photo { aspect-ratio: 1.42; width: 100% }
+  .fg-detail p { max-width: none }
+  .fg-detail .fg-action { float: left; margin-top: 22px }
+  .fg-controls { justify-content: flex-end }
+  .fg-controls span { display: none }
+  .fg-metrics { grid-template-columns: repeat(3, 1fr); gap: 22px 0; align-items: start; margin-top: 34px; padding-top: 28px }
+  .fg-metrics div:first-child { grid-column: 1 / -1 }
+  .fg-metrics div:nth-child(2) { padding-left: 0; border: 0 }
+  .fg-metrics span { font-size: 13px; line-height: 1.4 }
+  .fg-metrics strong { font-size: 30px }
+  .fg-flow ol { grid-template-columns: 1fr; gap: 23px; margin-top: 32px }
+  .fg-flow li { padding: 0 0 0 48px }
+  .fg-flow li:last-child { padding-left: 48px }
+  .fg-flow li svg { position: absolute; top: 0; left: 0 }
+  .fg-flow li:not(:last-child)::after { top: 33px; left: 12px; bottom: -15px; right: auto; border-left: 1px dashed #80bda1 }
+  .fg-flow h3 { margin-top: 0 }
+  .fg-flow p { margin-top: 4px }
+  .fg-cta .fg-wrap > div { padding: 46px 0 0 }
+  .fg-cta .fg-wrap { gap: 0 }
+  .fg-cta img { width: 115%; max-width: 630px; justify-self: end; margin: -10px -8% 0 0 }
+  .fg-faq h2 { max-width: none }
+}
+@media (max-width: 660px) {
+  .fg-three { grid-template-columns: 1fr; margin-top: 28px }
+  .fg-three > div, .fg-three > div + div { border: 0; border-top: 1px solid var(--line); padding: 22px 0 22px 46px; position: relative }
+  .fg-three > div:last-child { padding-bottom: 0 }
+  .fg-three > div > svg { position: absolute; left: 0; width: 26px }
+  .fg-three p { max-width: none; margin-top: 7px }
+  .fg-three .fg-action { margin-top: 9px }
+  .fg-columns { margin-top: 30px }
+  .fg-entry { gap: 11px }
+  .fg-tag { top: 11px; left: 11px; padding: 4px 9px }
+  .fg-tag.right { right: 11px }
+  .fg-buttons { gap: 8px }
+  .fg-buttons a { flex: 1; letter-spacing: -.025em; padding-inline: 5px; gap: 5px }
+  .fg-cta img { margin-top: 4px }
+}
+@media (max-width: 355px) {
+  .fg-buttons { flex-direction: column }
+  .fg-detail .fg-action { float: none }
+  .fg-controls { justify-content: flex-start }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-guide * { transition: none !important }
+}
+
+
+/* Keep inline desktop column counts from expanding the mobile layout viewport. */
+@media (max-width: 768px) {
+  .disha-home :is(.grid-3, .grid-4) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 212px), 1fr)) !important;
+  }
+}
+@media (max-width: 450px) {
+  nav:has(+ main .disha-home) div:has(> .mobile-menu-btn) > .btn { padding-inline: 8px !important }
+}
+@media (max-width: 410px) {
+  nav:has(+ main .disha-home) div:has(> .mobile-menu-btn) > a[href="/register"] { display: none }
+}
+@media (max-width: 345px) {
+  nav:has(+ main .disha-home) div:has(> .mobile-menu-btn) > a[href="/login"] { display: none }
+}

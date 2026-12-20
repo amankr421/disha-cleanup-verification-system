@@ -9,7 +9,6 @@ import {
   FiCpu,
   FiGlobe,
   FiLayers,
-  FiMapPin,
   FiShield,
   FiStar,
   FiTrendingUp,
@@ -17,6 +16,7 @@ import {
   FiZap,
 } from 'react-icons/fi';
 import api from '../utils/api';
+import FieldGuide from './FieldGuide';
 
 const FEATURE_CARDS = [
   {
@@ -66,39 +66,6 @@ const STEPS = [
     step: '03',
     title: 'Verify and reward',
     desc: 'DISHA checks the before/after pair, verifies the cleanup, and updates points and ranks.',
-  },
-];
-
-const ROLES = [
-  {
-    title: 'Citizens',
-    icon: <FiMapPin size={18} color="#16a34a" />,
-    points: ['Report garbage quickly', 'Track status in dashboard', 'See cleanup progress'],
-  },
-  {
-    title: 'Communities',
-    icon: <FiUsers size={18} color="#2563eb" />,
-    points: ['Claim tagged issues', 'Coordinate local cleanup', 'Earn visible impact scores'],
-  },
-  {
-    title: 'NGO / Admin',
-    icon: <FiShield size={18} color="#7c3aed" />,
-    points: ['Review verified reports', 'Monitor region progress', 'Manage platform trust'],
-  },
-];
-
-const FAQS = [
-  {
-    q: 'Is DISHA only for garbage?',
-    a: 'No. It supports garbage, pollution, illegal dumping, water pollution, air pollution, and similar cleanup-driven issues.',
-  },
-  {
-    q: 'Do users need technical knowledge?',
-    a: 'No. The interface is designed for quick reporting, simple claiming, and clear before/after upload flows.',
-  },
-  {
-    q: 'What happens after a cleanup photo is uploaded?',
-    a: 'The backend sends the pair to ML verification, updates the issue status, and rewards the verified participant.',
   },
 ];
 
@@ -152,13 +119,15 @@ export default function Home() {
   useEffect(() => {
     Promise.all([
       api.get('/issues?limit=1').catch(() => ({ data: { total: null } })),
-      api.get('/communities?limit=1').catch(() => ({ data: { total: null } })),
-      api.get('/rankings/users?limit=1').catch(() => ({ data: { total: null } })),
+      api.get('/communities?limit=3').catch(() => ({ data: { total: null } })),
+      api.get('/rankings/users?limit=4').catch(() => ({ data: { total: null } })),
     ]).then(([issues, comms, ranks]) => {
       setStats({
         issues: issues.data.total ?? null,
         communities: comms.data.total ?? null,
         users: ranks.data.total ?? null,
+        groups: comms.data.data || [],
+        leaders: ranks.data.data || [],
       });
     });
   }, []);
@@ -171,7 +140,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div>
+    <div className="disha-home">
       <section className="soft-grid" style={{
         position: 'relative',
         overflow: 'hidden',
@@ -425,79 +394,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section style={{ padding: '72px 20px', background: '#fff' }}>
-        <div style={{ maxWidth: 1240, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 30 }}>
-            <div className="pill" style={{ background: '#f3e8ff', borderColor: '#e9d5ff', color: '#6b21a8', marginBottom: 12 }}>
-              Who uses DISHA
-            </div>
-            <h2 className="section-title">Built for everyone in the cleanup chain</h2>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }} className="grid-3">
-            {ROLES.map((role) => (
-              <div key={role.title} className="card" style={{ padding: 24, borderRadius: 20 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                  <div style={{ width: 40, height: 40, borderRadius: 14, background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {role.icon}
-                  </div>
-                  <h3 style={{ fontSize: 17, fontWeight: 800, color: '#0f172a' }}>{role.title}</h3>
-                </div>
-                <div style={{ display: 'grid', gap: 10 }}>
-                  {role.points.map((p) => (
-                    <div key={p} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', color: '#475569', fontSize: 14, lineHeight: 1.7 }}>
-                      <FiCheckCircle size={14} color="#16a34a" style={{ marginTop: 4, flexShrink: 0 }} />
-                      <span>{p}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ padding: '72px 20px', background: 'linear-gradient(180deg,#f8fafc 0%,#f0fdf4 100%)' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 28 }}>
-            <div className="pill" style={{ background: '#dcfce7', borderColor: '#bbf7d0', color: '#166534', marginBottom: 12 }}>
-              Common questions
-            </div>
-            <h2 className="section-title">What new users usually ask</h2>
-          </div>
-
-          <div style={{ display: 'grid', gap: 14 }}>
-            {FAQS.map((item) => (
-              <div key={item.q} className="card" style={{ padding: 22, borderRadius: 18 }}>
-                <div style={{ fontWeight: 800, color: '#0f172a', fontSize: 15, marginBottom: 8 }}>{item.q}</div>
-                <div style={{ color: '#64748b', lineHeight: 1.8, fontSize: 14 }}>{item.a}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ padding: '76px 20px', background: 'linear-gradient(135deg, #14532d 0%, #166534 100%)', color: '#fff' }}>
-        <div style={{ maxWidth: 980, margin: '0 auto', textAlign: 'center' }}>
-          <div className="pill" style={{ background: 'rgba(255,255,255,.12)', borderColor: 'rgba(255,255,255,.18)', marginBottom: 14 }}>
-            Ready to take action?
-          </div>
-          <h2 style={{ fontSize: 'clamp(30px, 4vw, 44px)', fontWeight: 900, lineHeight: 1.12, marginBottom: 14 }}>
-            Start with one report and turn it into visible cleanup.
-          </h2>
-          <p style={{ fontSize: 16, lineHeight: 1.8, color: '#d1fae5', maxWidth: 680, margin: '0 auto 28px' }}>
-            Whether you are a citizen, a volunteer, or a community admin, DISHA keeps the workflow simple and the impact measurable.
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
-            <Link to="/report" className="btn btn-primary" style={{ padding: '14px 24px', fontSize: 16, background: '#4ade80', color: '#052e16' }}>
-              Report an issue <FiArrowRight />
-            </Link>
-            <Link to="/login" className="btn btn-secondary" style={{ padding: '14px 24px', fontSize: 16, background: 'rgba(255,255,255,.12)', color: '#fff', border: '1px solid rgba(255,255,255,.18)' }}>
-              Login to continue <FiUsers />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <FieldGuide groups={stats.groups} leaders={stats.leaders} />
     </div>
   );
 }
