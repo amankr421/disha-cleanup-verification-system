@@ -36,7 +36,7 @@ export function filters(q, fields, search) {
 async function resolve(db, id) {
   return required(
     await db.one(
-      "SELECT _id FROM users WHERE _id=? OR username=? OR email=? OR name=? ORDER BY _id=? DESC,username=? DESC LIMIT 1",
+      "SELECT _id FROM users WHERE _id=? OR username=? OR (email=? AND json_extract(privacyPrefs,'$.showEmailOnProfile')=1) OR name=? ORDER BY _id=? DESC,username=? DESC LIMIT 1",
       id,
       id,
       id,
@@ -69,7 +69,7 @@ export function peopleRoutes(add) {
       .slice(0, 100);
     const rows = term
       ? await db.rows(
-          "SELECT _id,name,username,avatar,role FROM users JOIN user_stats s ON s.user=_id WHERE isActive=1 AND (instr(lower(username),lower(?))=1 OR instr(lower(name),lower(?)) OR instr(lower(email),lower(?))) ORDER BY totalPoints DESC,createdAt DESC LIMIT 8",
+          "SELECT _id,name,username,avatar,role FROM users JOIN user_stats s ON s.user=_id WHERE isActive=1 AND (instr(lower(username),lower(?))=1 OR instr(lower(name),lower(?)) OR (json_extract(privacyPrefs,'$.showEmailOnProfile')=1 AND instr(lower(email),lower(?)))) ORDER BY totalPoints DESC,createdAt DESC LIMIT 8",
           term,
           term,
           term,

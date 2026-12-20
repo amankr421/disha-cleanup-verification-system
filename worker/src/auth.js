@@ -247,7 +247,9 @@ export function authRoutes(add) {
       );
       return {
         code: 201,
-        message: "Registration successful. Please verify your email.",
+        message: env.SMTP_PASS
+          ? "Registration successful. Please verify your email."
+          : "Registration successful. Email verification is currently unavailable.",
         ...(await session(db, env, id)),
       };
     });

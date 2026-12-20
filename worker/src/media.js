@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { object } from "./auth.js";
 import { check, uid, required, now } from "./repo.js";
 const types = {
   "image/jpeg": "jpg",
@@ -86,6 +87,11 @@ export async function intent({ db, env, user, body }) {
         "Issue",
       ),
     );
+  check(
+    await object(env, "uploads:" + user._id).allow("upload", 12),
+    429,
+    "Upload limit reached. Please try later.",
+  );
   const _id = uid(),
     publicId =
       "disha/issues/" +

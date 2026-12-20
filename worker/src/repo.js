@@ -284,13 +284,31 @@ export class Repo {
         i.assignedTo,
         ...i.taggedCommunities.map((t) => t.community),
       ]),
-      "name,slug,avatar",
+      "name,slug,avatar,admin",
     );
     if (detail && rows.length)
       await this.related(Object.values(people), [
         ["user_stats", "user", "stats", "one"],
       ]);
     for (const x of rows) {
+      // Match the detail view. Public API clients must not bypass the UI's location policy.
+      const viewer = this.viewer;
+      if (
+        !admin &&
+        !(
+          viewer &&
+          x.assignedVolunteer &&
+          (viewer._id === x.reporter ||
+            viewer._id === x.assignedVolunteer ||
+            ["ngo", "platform_admin"].includes(viewer.role) ||
+            (viewer.role === "community_admin" &&
+              x.taggedCommunities.some(
+                (t) => groups[t.community]?.admin === viewer._id,
+              )))
+        )
+      ) {
+        x.location = pick(x.location, "city district region");
+      }
       x.reporter = people[x.reporter];
       if (x.assignedVolunteer)
         x.assignedVolunteer = people[x.assignedVolunteer];

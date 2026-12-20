@@ -354,6 +354,8 @@ try {
   assert.equal((await get(path)).data.comments[0].user.name, "volunteer");
   await post(path + "/claim", O, null, 403);
   await post(path + "/claim", V);
+  assert.equal((await get(path)).data.location.coordinates, undefined);
+  assert.ok((await get(path, V)).data.location.coordinates);
   await post(path + "/release", O, null, 403);
   await post(path + "/release", V);
   const race = await Promise.all(
@@ -363,6 +365,8 @@ try {
   if (race[0].statusCode !== 200) {
     await post(path + "/release", R);
     await post(path + "/claim", V);
+    assert.equal((await get(path)).data.location.coordinates, undefined);
+    assert.ok((await get(path, V)).data.location.coordinates);
   }
   await post(
     "/uploads/sign",

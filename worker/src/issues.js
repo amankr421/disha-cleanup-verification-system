@@ -544,7 +544,7 @@ export function issueRoutes(add) {
     ["/admin/issues/deleted", "deleted", admin],
   ])
     add("get", path, role, (c) => list(c, mode));
-  add("get", "/issues/:id", null, async ({ db, params }) => ({
+  add("get", "/issues/:id", "optional", async ({ db, params }) => ({
     data: await db.issue(params.id),
   }));
   add("post", "/issues", true, report);

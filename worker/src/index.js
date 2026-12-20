@@ -64,6 +64,7 @@ function add(verb, path, roles, fn) {
         roles && (roles !== "optional" || authorization)
           ? await actor(db, env, authorization)
           : null;
+      db.viewer = user;
       if (Array.isArray(roles))
         check(roles.includes(user.role), 403, "Role not authorized");
       check(
