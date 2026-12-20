@@ -1,175 +1,117 @@
-# DISHA - Digital Intelligence for Sustainable Human Action
+# DISHA
 
-DISHA is a community-driven environmental action platform for reporting, claiming, cleaning, and verifying issues with before/after evidence, ML-assisted verification, and role-based dashboards for citizens, communities, NGOs, and platform admins.
+**Digital Intelligence for Sustainable Human Action**
 
-## What The Platform Does
+[Open the official website](https://disha-cleanup.pages.dev/) · [Maintenance](PRODUCTION_MAINTENANCE_GUIDE.md) · [Rollback](DEPLOYMENT_ROLLBACK_GUIDE.md)
 
-- Reports environmental issues with images, location data, and categories.
-- Lets users claim, release, comment on, and close cleanup tasks.
-- Verifies cleanup evidence with a Python ML service that blends heuristics and a trained model when available.
-- Rewards verified cleanup activity with points, badges, and leaderboard rankings.
-- Provides real-time notifications through Socket.IO.
-- Gives NGOs and platform admins analytics, issue review controls, and moderation tools.
+DISHA helps residents report litter and coordinate cleanups with local communities. A report pairs a location with a photo. Volunteers claim the work and submit an after photo. An administrator reviews the evidence before DISHA awards cleanup points.
 
-## Key Features
+## What you can do
 
-- Geo-tagged issue reporting with before and after images.
-- Cleanup workflow support: claim, release, upload after-image, comment, and status updates.
-- ML verification using image comparison, garbage detection, clean-area checks, and confidence scoring.
-- Community creation, joining, leaving, and community-specific cleanup coordination.
-- Dynamic rankings for users and communities.
-- Rewards and badge progression with points history.
-- Real-time notifications and unread counts.
-- NGO dashboard with verified reports, regional stats, and ML metrics.
-- Platform admin panel for issue review, user management, and community management.
-- Authentication with email/password and Google login.
-- Role-based access control for user, community admin, NGO, and platform admin roles.
+- Browse issues on a map, report a problem, comment and follow progress.
+- Create a community, join an existing group and coordinate assignments.
+- Claim or release a task and submit photographic evidence.
+- Track notifications, points, badges and individual or community rankings.
+- Review evidence, manage membership and moderate issues through role-specific dashboards.
 
-## Project Structure
+## How production works
 
-```
-DISHA/
-├── frontend/        # React frontend application
-├── backend/         # Node.js / Express API server
-├── ml-service/      # Python FastAPI ML microservice
-└── docs/            # SRS and upgrade notes
-```
+| Component | Responsibilities |
+| --- | --- |
+| [Cloudflare Pages](https://disha-cleanup.pages.dev/) | React 18, React Router, Leaflet and Recharts. The Pages project is `disha-cleanup`. |
+| Cloudflare Worker `disha` | Express with Node.js compatibility, authenticated API, WebSocket upgrades and the fallback React site. |
+| Durable Objects | `AUTH` handles bcrypt verification, request limits and API execution. `UPDATES` broadcasts refresh signals. Clients reload protected data using a bearer token. |
+| D1 `disha-db` | Users, memberships, issues, review history, rankings, rewards and notifications. |
+| Cloudinary | Signed direct uploads. The Worker checks ownership, type, size and provider metadata. |
+| Workers AI | Gemma 4 compares evidence for the review queue. |
+| Cron Triggers | Five-minute housekeeping and monthly awards at midnight UTC on the first day of each month. |
 
-## Tech Stack
+The Worker accepts browser requests from the configured production origins. Sessions are stored separately by origin. The Pages site and the fallback site share one backend and database. The deployment targets free allowances, with shared quotas across the account.
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React 18, React Router, Recharts, Leaflet, Socket.IO client |
-| Backend | Node.js, Express, MongoDB, Mongoose, Socket.IO |
-| Authentication | JWT, Google OAuth 2.0, email verification |
-| File Uploads | Cloudinary, Multer |
-| ML Service | FastAPI, OpenCV, NumPy, Pillow, optional Keras model |
-| Notifications | Socket.IO and MongoDB-backed notification store |
-| Deployment | Docker / Docker Compose |
+### How evidence is reviewed
 
-## Quick Start
+DISHA checks for duplicate evidence, prepares the image pair and validates the model's structured response. Gemma can flag remaining waste, uncertain scene matches, partial cleanup, reversed evidence or poor image quality. A visual match cannot prove geographic location. Reviewers should inspect both photos, especially when camera angle or lighting changes.
 
-### Prerequisites
+**Only an administrator can approve or reject a cleanup.** Duplicate requests, unavailable inference, exhausted budgets and inconclusive results cannot grant rewards. See the [evaluation report](PHASE_4_AI_INTEGRATION_REPORT.md) for examples and limitations.
 
-- Node.js 18 or newer
-- Python 3.9 or newer
-- MongoDB 6 or newer
-- npm and pip
+## Repository guide
 
-### Option 1: Docker Compose
+| Path | Purpose |
+| --- | --- |
+| [frontend](frontend/) | Shared React application |
+| [worker/src](worker/src/) | API, authentication, jobs, notifications and advisory verification |
+| [worker/migrations](worker/migrations/) | Versioned D1 schema |
+| [worker/test](worker/test/) | API contracts, migration checks, isolated browser scenarios and live smoke checks |
+| [worker/tools](worker/tools/) | Release checks, migration utilities and backup tooling |
+| [backend](backend/) | Original Express/MongoDB API. The Worker imports shared constants and tests use its route definitions. |
+| [ml-service](ml-service/) | Original Python service and training tools for localhost |
+| [phase2](phase2/) | Compatibility experiments and evaluation fixtures retained for reproducibility |
 
-```bash
-docker compose up --build
-```
+`main` is the validated Cloudflare source. `cloudflare-migration` is the release worktree branch used by the deployment tools. [legacy-localhost](https://github.com/amankr421/disha-cleanup-verification-system/tree/legacy-localhost) preserves the original committed application and setup guide.
 
-This starts MongoDB, backend, ML service, and frontend on the default ports.
+## Run locally
 
-### Option 2: Run Locally
+Use Node.js 24, npm and the checked-in lockfiles. The following PowerShell commands run from the repository root. Local development uses the local Wrangler configuration. No production database or Python process is needed.
 
-Backend:
-
-```bash
-cd backend
-npm install
-cp .env.example .env
-npm run dev
+```powershell
+Set-Location frontend
+npm.cmd ci --legacy-peer-deps --ignore-scripts
+Set-Location ../worker
+npm.cmd ci
+npm.cmd test
+npx.cmd wrangler d1 migrations apply disha-local --local -c wrangler.jsonc
 ```
 
-Frontend:
+Create `worker/.dev.vars` with a unique, randomly generated `JWT_SECRET` of at least 32 characters. Use separate development credentials for optional integrations. Start the API in `worker/`.
 
-```bash
-cd frontend
-npm install
-cp .env.example .env
-npm start
+```powershell
+npx.cmd wrangler dev --local --port 8787 -c wrangler.jsonc
 ```
 
-ML service:
+In a second terminal at the repository root, run the frontend.
 
-```bash
-cd ml-service
-python -m venv .venv
-.\.venv\Scripts\activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-python app.py
+```powershell
+Set-Location frontend
+$env:REACT_APP_CLOUDFLARE = "true"
+$env:REACT_APP_API_URL = "http://localhost:8787/api"
+npm.cmd start
 ```
 
-> Note: use Python 3.11 or 3.12 x64 for `ml-service`. The pinned ML packages, especially `numpy==1.26.3` and `tensorflow==2.15.0`, do not install cleanly on Python 3.14 or on 32-bit Python builds on Windows.
+Open [localhost:3000](http://localhost:3000). Use the exact hostname for the configured browser origin. A new local database starts empty. Signed uploads require a compatible development Cloudinary preset. The automated tests use isolated fixtures.
 
-## Environment Variables
+### Configuration reference
 
-### Backend `.env`
+| Scope | Names |
+| --- | --- |
+| Public React build | `REACT_APP_CLOUDFLARE`, `REACT_APP_API_URL`, optional `REACT_APP_GOOGLE_CLIENT_ID` and `REACT_APP_GOOGLE_MAPS_KEY` |
+| Worker authentication and origins | `JWT_SECRET`, `JWT_EXPIRE`, `FRONTEND_URL`, `PAGES_ORIGIN` |
+| Cloudinary | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_UPLOAD_PRESET` |
+| Optional login and mail | `GOOGLE_CLIENT_ID`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `FROM_EMAIL` |
+| Operational controls | `ENABLE_ADVISORY`, `AI_DAILY_NEURONS`, `AI_USER_DAILY`, `ENABLE_PURGE` |
+| Local migration and operator tools | `DISHA_ENV` points to an owner-controlled environment file. `MONGO_URI` is needed for migration rehearsal. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are used only for authorized admin checks. |
 
-```env
-PORT=5001
-NODE_ENV=development
-MONGO_URI=mongodb://localhost:27017/disha
-JWT_SECRET=your_jwt_secret
-JWT_EXPIRE=7d
-FRONTEND_URL=http://localhost:3000
-ML_SERVICE_URL=http://localhost:8000
-ML_CALLBACK_SECRET=your_shared_ml_secret
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-SMTP_HOST=your_smtp_host
-SMTP_PORT=587
-SMTP_USER=your_smtp_user
-SMTP_PASS=your_smtp_pass
-FROM_EMAIL=noreply@disha.com
-ADMIN_EMAIL=admin@disha.com
-ADMIN_PASSWORD=your_admin_password
-ADMIN_NAME=DISHA Super Admin
-CONFIDENCE_THRESHOLD=0.60
+Treat all React variables as public. Keep secrets, database exports and backup keys outside Git. Google sign-in and email recovery require provider configuration. See the [setup steps](PRODUCTION_MAINTENANCE_GUIDE.md) before enabling them.
+
+## Validate and release
+
+From `worker/`, `npm.cmd test` checks the API contracts, frontend upload adapter and AI guardrails. The optional `npm.cmd run test:migration` reads an authorized local MongoDB source and rehearses conversion and rollback in an isolated D1 instance.
+
+The following checks are for the configured Windows release worktree on `cloudflare-migration`. They require the owner's protected settings, Chrome and Wrangler login. Review [production.json](worker/production.json) before use. The commands below do not publish.
+
+```powershell
+node tools/release.mjs build
+node tools/release.mjs build-pages
+node test/browser.mjs --local-pages
+node test/browser.mjs --local-pages --mobile
+node tools/release.mjs check
+node tools/release.mjs check-pages
+npx.cmd wrangler deploy --dry-run -c production.json
 ```
 
-### Frontend `.env`
+Stop on any failure. For an authorized release, follow the [Worker and Pages release procedure](PRODUCTION_MAINTENANCE_GUIDE.md). Update the compatible Worker first, then upload `worker/dist/pages` to the existing Pages project. Keep the fallback build in `frontend/build`. Never import a staging seed or rerun the initial database import against live D1.
 
-```env
-REACT_APP_API_URL=http://localhost:5001/api
-REACT_APP_GOOGLE_MAPS_KEY=your_google_maps_key
-REACT_APP_GOOGLE_CLIENT_ID=your_google_client_id
-```
+Verify [API health](https://disha.aman06052004.workers.dev/health), public totals and navigation on desktop and mobile. Use the [rollback guide](DEPLOYMENT_ROLLBACK_GUIDE.md) if validation fails.
 
-### ML Service `.env`
+## Credits
 
-```env
-PORT=8000
-MODEL_PATH=./models/cleanup_pair_classifier.keras
-MODEL_INPUT_SIZE=224
-CONFIDENCE_THRESHOLD=0.60
-HEURISTIC_WEIGHT=0.65
-TRAINED_MODEL_WEIGHT=0.35
-```
-
-## Main User Flows
-
-- Home page with platform overview, stats, and feature highlights.
-- Public issue list and issue detail pages.
-- Authenticated issue reporting with image upload and location data.
-- Community list, community detail, and community creation flows.
-- Personal dashboard with stats, notifications, badges, rewards, and reports.
-- Leaderboard for user ranking.
-- NGO dashboard for verified impact reporting and exports.
-- Admin panel for issue triage, user edits, and community moderation.
-
-## Core API Areas
-
-- `/api/auth` - registration, login, Google auth, and email verification.
-- `/api/issues` - issue reporting, claiming, after-image upload, comments, and status updates.
-- `/api/communities` - community browse, join, leave, and create.
-- `/api/rankings` - top users, top communities, and ranking recomputation.
-- `/api/rewards` - user reward history.
-- `/api/notifications` - unread notifications and read state updates.
-- `/api/ngo` - NGO analytics and verified report views.
-- `/api/admin` - admin overview, issue review, user management, and community management.
-- `/api/ml` - ML verification callback and admin re-verification trigger.
-
-## Notes
-
-- The backend seeds a default platform admin from `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` when configured.
-- Image uploads are stored in Cloudinary through the backend upload middleware.
-- ML verification is handled by the FastAPI service in `ml-service/app.py`, which returns a confidence score, verdict, and model metadata.
+Original DISHA project by [Aman421](https://github.com/amankr421), credited in the [project history](https://github.com/amankr421/disha-cleanup-verification-system/commits/main/). Thanks to the volunteers and community reviewers who document cleanups.
