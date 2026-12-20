@@ -10,7 +10,8 @@ import { randomBytes } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { parse } from "dotenv";
 import { ensure, config, dpapi } from "./snapshot.mjs";
-const action = process.argv[2];
+const checkPages = process.argv[2] === "check-pages";
+const action = checkPages ? "check" : process.argv[2];
 const cli = "node_modules/wrangler/wrangler-dist/cli.js";
 const provider = parse(readFileSync(".private/providers.env"));
 const settings = JSON.parse(readFileSync("production.json"));
@@ -30,22 +31,31 @@ ensure(
     settings.assets.directory === "../frontend/build",
   "Unexpected target",
 );
-if (action === "build") {
+const pages = action === "build-pages";
+if (action === "build" || pages) {
   const p = spawnSync("npm.cmd run build", {
     cwd: "../frontend",
     shell: true,
     stdio: "inherit",
     env: {
       ...process.env,
-      BUILD_PATH: "build",
+      BUILD_PATH: pages ? "../worker/dist/pages" : "build",
       GENERATE_SOURCEMAP: "false",
       REACT_APP_CLOUDFLARE: "true",
-      REACT_APP_API_URL: "/api",
+      REACT_APP_API_URL: pages ? settings.vars.FRONTEND_URL + "/api" : "/api",
       REACT_APP_GOOGLE_CLIENT_ID: provider.GOOGLE_CLIENT_ID || "",
       REACT_APP_GOOGLE_MAPS_KEY: "",
     },
   });
   process.exitCode = p.status ?? 1;
+  if (pages && p.status === 0) {
+    ensure(!existsSync("dist/pages/404.html"), "Pages requires SPA fallback");
+    writeFileSync("dist/pages/_headers", `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'
+`);
+  }
 } else {
   ensure(
     ["check", "launch-approved", "update-approved"].includes(action),
@@ -86,13 +96,13 @@ if (action === "build") {
   }
   if (!existsSync(key)) {
     ensure(
-      action !== "update-approved",
+      !checkPages && action !== "update-approved",
       "Recover the protected production signing key",
     );
     writeFileSync(key, dpapi(randomBytes(48)), { flag: "wx", mode: 0o600 });
   }
   secrets.JWT_SECRET = dpapi(readFileSync(key), true).toString("hex");
-  const assets = "../frontend/build/";
+  const assets = checkPages ? "dist/pages/" : "../frontend/build/";
   let foundClient = false;
   for (const path of readdirSync(assets, {
     recursive: true,
@@ -101,7 +111,7 @@ if (action === "build") {
     ensure(!path.isSymbolicLink(), "No symlinks");
     if (!path.isFile()) continue;
     ensure(
-      /\.(css|txt|js|json|html|svg|ico|jpg|png|webp)$/.test(path.name),
+      (checkPages && path.name === "_headers") || /\.(css|txt|js|json|html|svg|ico|jpg|png|webp)$/.test(path.name),
       "Unexpected static file",
     );
     const bytes = readFileSync(path.parentPath + "/" + path.name);
@@ -163,6 +173,14 @@ if (action === "build") {
     action === "check" || deployed === (action === "update-approved"),
     "Name conflict or unknown update target",
   );
+  if (checkPages) {
+    const project = await get(base + "pages/projects/disha-cleanup");
+    ensure(deployed && "https://" + project.subdomain === settings.vars.PAGES_ORIGIN &&
+      project.production_branch === "cloudflare-migration", "Unexpected Pages target");
+    const manifest = JSON.parse(readFileSync(assets + "asset-manifest.json"));
+    ensure(readFileSync(assets + manifest.files["main.js"]).includes(settings.vars.FRONTEND_URL + "/api"),
+      "Wrong API origin");
+  }
   const start = new Date().toISOString().slice(0, 10) + "T00:00:00Z";
   const usage = await get(
     "graphql",

@@ -48,7 +48,7 @@ app.set("query parser", "simple");
 app.use(
   helmet(),
   cors((req, done) =>
-    done(null, { origin: env.FRONTEND_URL || false, credentials: true }),
+    done(null, { origin: [env.FRONTEND_URL, env.PAGES_ORIGIN].filter(Boolean) }),
   ),
   express.json({ limit: "64kb" }),
 );
@@ -155,12 +155,27 @@ export default {
       if (
         origin &&
         origin !== bindings.FRONTEND_URL &&
+        origin !== bindings.PAGES_ORIGIN &&
         origin !== new URL(req.url).origin
       )
         return Response.json(
           { success: false, message: "Origin denied" },
           { status: 403 },
         );
+      // Preflights carry no token. Keep them out of the API and auth quotas.
+      const corsHeaders = origin && origin === bindings.PAGES_ORIGIN
+        ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" }
+        : {};
+      if (req.method === "OPTIONS" && origin && origin === bindings.PAGES_ORIGIN && path.startsWith("/api/"))
+        return new Response(null, {
+          status: 204,
+          headers: {
+            ...corsHeaders,
+            "Access-Control-Allow-Headers": "Authorization, Content-Type",
+            "Access-Control-Allow-Methods": "GET, HEAD, POST, PUT, PATCH, DELETE",
+            "Access-Control-Max-Age": "600",
+          },
+        });
       const ip = req.headers.get("CF-Connecting-IP") || "local";
       const guard = object(bindings, "ip:" + ip);
       const sensitive =
@@ -173,7 +188,7 @@ export default {
       )
         return Response.json(
           { success: false, message: "Too many requests" },
-          { status: 429 },
+          { status: 429, headers: corsHeaders },
         );
       if (path === "/ws") {
         if (

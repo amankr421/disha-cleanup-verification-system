@@ -5,6 +5,28 @@ import assert from "node:assert/strict";
 import { runtime, schema } from "./setup.mjs";
 import bcrypt from "bcryptjs";
 const cloud = process.argv.includes("--staging");
+const split = process.argv.includes("--local-pages");
+assert(!(split && cloud));
+let localPages, server;
+if (split) {
+  const { createServer } = await import("node:http");
+  const live = "https://disha.aman06052004.workers.dev";
+  const assets = new Map();
+  for (const path of ["/index.html", ...JSON.parse(readFileSync("dist/pages/asset-manifest.json")).entrypoints.map(x => "/" + x)]) {
+    const data = readFileSync("dist/pages" + path, "utf8");
+    if (path.endsWith(".js")) assert(data.includes(live + "/api"));
+    assets.set(path, data);
+  }
+  server = createServer((req, res) => {
+    const path = assets.has(req.url) ? req.url : "/index.html";
+    res.setHeader("Content-Type", path.endsWith(".js") ? "text/javascript" :
+      path.endsWith(".css") ? "text/css" : "text/html");
+    res.end(assets.get(path).replaceAll(live, apiOrigin));
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  localPages = "http://127.0.0.1:" + server.address().port;
+}
+let apiOrigin;
 const mobile = process.argv.includes("--mobile");
 const rnd = () => randomBytes(5).toString("hex");
 let mf,
@@ -25,6 +47,7 @@ else {
     script: undefined,
     scriptPath: "dist/worker.js",
     bindings: {
+      ...(split ? { PAGES_ORIGIN: localPages } : {}),
       JWT_SECRET: rnd().repeat(5),
       CLOUDINARY_API_KEY: "test",
       CLOUDINARY_API_SECRET: rnd(),
@@ -59,7 +82,8 @@ else {
         : new Response(null, { status: 404 });
     },
   });
-  origin = (await mf.ready).origin;
+  apiOrigin = (await mf.ready).origin;
+  origin = split ? localPages : apiOrigin;
   const db = await mf.getD1Database("DB");
   await schema(db);
   await db
@@ -141,6 +165,7 @@ async function page() {
   await p.route("**/*", async (route) => {
     const req = route.request(),
       u = new URL(req.url());
+    if (split && u.origin === apiOrigin) return route.continue();
     if (u.origin === origin || u.protocol === "blob:") return route.continue();
     if (u.host === "nominatim.openstreetmap.org")
       return route.fulfill({
@@ -335,13 +360,13 @@ try {
   await go(b, "/leaderboard");
   await b.getByText(member.name, { exact: true }).first().waitFor();
   await checkWidth(b, "leaderboard");
-  const state = await b.evaluate(async () => {
+  const state = await b.evaluate(async (base) => {
     const headers = {
       Authorization: "Bearer " + localStorage.getItem("disha_token"),
     };
     const [u, n, d] = await Promise.all(
       ["auth/me", "notifications", "admin/overview"].map((path) =>
-        fetch("/api/" + path, { headers }),
+        fetch(base + "/api/" + path, { headers }),
       ),
     );
     return [
@@ -349,7 +374,7 @@ try {
       (await n.json()).data.length,
       d.status,
     ];
-  });
+  }, split ? apiOrigin : "");
   console.log(
     "points,notifications,RBAC",
     state,
@@ -378,5 +403,6 @@ try {
   process.exitCode = 1;
 } finally {
   await browser?.close();
+  server?.close();
   await mf?.dispose();
 }

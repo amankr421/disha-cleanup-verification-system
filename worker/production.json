@@ -13,6 +13,7 @@
   },
   "vars": {
     "FRONTEND_URL": "https://disha.aman06052004.workers.dev",
+    "PAGES_ORIGIN": "https://disha-cleanup.pages.dev",
     "ENABLE_ADVISORY": "true",
     "AI_DAILY_NEURONS": "100",
     "AI_USER_DAILY": "3",

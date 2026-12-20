@@ -11,8 +11,9 @@ export async function mail(env, recipient, token, reset = false) {
   const link = new URL(
     (reset ? "/reset-password#" : "/api/auth/verify/") +
       encodeURIComponent(token),
-    origin,
+    reset && env.PAGES_ORIGIN ? env.PAGES_ORIGIN : origin,
   );
+  check(link.protocol === "https:");
   const port = Number(env.SMTP_PORT || 587);
   check([465, 587].includes(port));
   let socket = connect(

@@ -1,19 +1,39 @@
 # DISHA production maintenance
 
-Deployed 20 December 2026 from `cloudflare-migration`. [Public site](https://disha.aman06052004.workers.dev) · [Admin](https://disha.aman06052004.workers.dev/admin-login) · [Health](https://disha.aman06052004.workers.dev/health) · [Production config](worker/production.json) · [Rollback](DEPLOYMENT_ROLLBACK_GUIDE.md).
+Deployed 20 December 2026 from `cloudflare-migration`. [Public site](https://disha-cleanup.pages.dev/) · [Admin](https://disha-cleanup.pages.dev/admin-login) · [Worker fallback](https://disha.aman06052004.workers.dev) · [Health](https://disha.aman06052004.workers.dev/health) · [Production config](worker/production.json) · [Rollback](DEPLOYMENT_ROLLBACK_GUIDE.md).
 
 ## Operating boundaries
 
 Use the separate migration worktree. The original localhost instance is independent and has no replication. D1 is the live system of record. Do not merge new MongoDB writes automatically. Never import the staging seed into production. Do not run `tools/production-import.mjs import-approved` on a live database. Leave the staging gate, its D1, its objects, its six test images and MokshaYatra alone.
 
-Use Node 24, the package locks and the owner's Wrangler login. In PowerShell start in the migration worktree root and run `git status -sb` and `Set-Location worker`. Commands below assume worker/ unless indicated. Always specify `-c production.json` on production Wrangler operations. Default wrangler.jsonc is local, and staging.json points to a different remote deployment. Check the account, subscription and target before each change.
+Use Node 24, the package locks and the owner's Wrangler login. In PowerShell start in the migration worktree root and run `git status -sb` and `Set-Location worker`. Commands below assume worker/ unless indicated. Specify `-c production.json` on production Worker operations. Use the explicit project name for Pages. Default wrangler.jsonc is local, and staging.json points to a different remote deployment. Check the account, subscription and target before each change.
+
+## Pages frontend
+
+The canonical site is [disha-cleanup.pages.dev](https://disha-cleanup.pages.dev/). The Worker still serves its own build and the only production API and WebSocket endpoint. Both sites use the same accounts. Browser storage is origin-specific so sign in again on Pages. Requests use bearer tokens without cross-site session cookies. Only the exact production Pages origin is added to the Worker allowlist. Preview URLs cannot access the live API from a browser. Keep the production alias under your control while it is trusted.
+
+From worker/ after installing dependencies, use these commands for an authorized frontend release. For full releases also follow the Worker procedure below. Publish compatible backend changes first. Keep the two browser builds separate. [Pages SPA routing](https://developers.cloudflare.com/pages/configuration/serving-pages/) depends on omitting a top-level 404.html.
+
+```powershell
+node tools/release.mjs build-pages
+node tools/release.mjs check-pages
+node test/browser.mjs --local-pages
+node test/browser.mjs --local-pages --mobile
+# Stop on any failure. Run browser tests after npm.cmd test has built the Worker.
+Set-Location ../frontend
+../worker/node_modules/.bin/wrangler.cmd pages deploy ../worker/dist/pages --project-name disha-cleanup --branch cloudflare-migration
+Set-Location ../worker
+node test/production.mjs --pages --limited
+```
+
+To recover, direct users to the Worker fallback and select a known good production deployment in Workers & Pages → disha-cleanup → Deployments → Rollback, if available. For the first release, rebuild a known good revision if needed. Leave D1 untouched. Before releasing the Pages name, revoke PAGES_ORIGIN in the Worker and remove the Google origin. Future password resets land on Pages. Verification links continue to use the Worker API.
 
 ## Enable Google sign-in
 
 1. In [Google Cloud](https://console.cloud.google.com/) select or create a DISHA-specific project. Do not change a shared client. In Google Auth Platform open Branding, set the app name, support email and developer contacts. Set the audience appropriate for DISHA. Use External for public users. During Testing add only approved test accounts. Publish the consent configuration for general use after verification. Request only basic identity information.
-2. Open [Clients](https://console.cloud.google.com/auth/clients), select Create client, then Web application. Name it DISHA Web. Under Authorized JavaScript origins enter `https://disha.aman06052004.workers.dev` with no path, wildcard or trailing slash. This app uses the Google Identity Services popup with a JS credential callback. No redirect URI is used. Do not register /api/auth/google as a redirect. If Google refuses a shared hosting origin, verify domain eligibility before selecting another address. [Google setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
+2. Open [Clients](https://console.cloud.google.com/auth/clients), select Create client, then Web application. Name it DISHA Web. Under Authorized JavaScript origins enter `https://disha-cleanup.pages.dev` and `https://disha.aman06052004.workers.dev` as separate entries with no path, wildcard or trailing slash. This app uses the Google Identity Services popup with a JS credential callback. No redirect URI is used. Do not register /api/auth/google as a redirect. If Google refuses a shared hosting origin, verify domain eligibility before selecting another address. [Google setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid).
 3. Put the web client ID ending in `.apps.googleusercontent.com` in GOOGLE_CLIENT_ID in the ignored `worker/.private/providers.env`. No Google client secret is needed. Do not enable paid Maps. The map fallback is independent of sign-in.
-4. Use the release steps below. The browser client ID and the backend audience must match. Perform a real login with an authorized account and verify its expected identity. A first-time Google login can create a real account. Do not use synthetic production identities. Verify cancellation, logout and invalid credentials. A simulated callback does not prove that Google accepts the deployed origin.
+4. Rebuild and release both the Worker and Pages frontend. The browser client ID and the backend audience must match. Perform a real login with an authorized account and verify its expected identity. A first-time Google login can create a real account. Do not use synthetic production identities. Verify cancellation, logout and invalid credentials. A simulated callback does not prove that Google accepts the deployed origin.
 
 ## Enable mail
 

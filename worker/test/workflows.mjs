@@ -13,6 +13,7 @@ const jwk = {
 };
 const cfg = {
   JWT_SECRET: randomBytes(48).toString("hex"),
+  PAGES_ORIGIN: "https://disha-cleanup.pages.dev",
   FRONTEND_URL: "http://localhost:3000",
   CLOUDINARY_CLOUD_NAME: "test",
   CLOUDINARY_API_KEY: "dummy",
@@ -255,13 +256,27 @@ try {
   await post("/users/reporter/follow", V);
   assert.equal((await get(profile)).data.followers.length, 1);
   await call("DELETE", "/users/reporter/follow", V);
+  for (const method of ["OPTIONS", "GET"]) {
+    const response = await mf.dispatchFetch("http://localhost/api/issues", {
+      method, headers: { Origin: cfg.PAGES_ORIGIN },
+    });
+    assert.equal(response.status, method === "OPTIONS" ? 204 : 200);
+    assert.equal(response.headers.get("access-control-allow-origin"), cfg.PAGES_ORIGIN);
+    assert.equal(response.headers.has("access-control-allow-credentials"), false);
+    if (method === "OPTIONS")
+      assert.match(response.headers.get("access-control-allow-headers"), /Authorization/i);
+  }
+  const preview = await mf.dispatchFetch("http://localhost/api/issues", {
+    headers: { Origin: "https://preview.disha-cleanup.pages.dev" },
+  });
+  assert.equal(preview.status, 403);
   const reject = await mf.dispatchFetch("http://localhost/ws", {
     headers: { Origin: "https://evil.invalid", Upgrade: "websocket" },
   });
   assert.equal(reject.status, 403);
   const socket = (
     await mf.dispatchFetch("http://localhost/ws", {
-      headers: { Origin: cfg.FRONTEND_URL, Upgrade: "websocket" },
+      headers: { Origin: cfg.PAGES_ORIGIN, Upgrade: "websocket" },
     })
   ).webSocket;
   assert.ok(socket);

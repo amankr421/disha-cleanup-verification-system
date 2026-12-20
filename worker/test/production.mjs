@@ -3,6 +3,7 @@
 import { chromium } from "playwright-core";
 import { config, ensure } from "../tools/snapshot.mjs";
 const root = "https://disha.aman06052004.workers.dev";
+const site = process.argv.includes("--pages") ? "https://disha-cleanup.pages.dev" : root;
 let step = "public API";
 async function api(path, code, init = {}) {
   const r = await fetch(root + path, {
@@ -96,7 +97,7 @@ async function run() {
       await p.route("**/*", (route) => {
         const u = new URL(route.request().url());
         if (
-          u.origin === root ||
+          u.origin === root || u.origin === site ||
           (u.origin === "https://res.cloudinary.com" &&
             route.request().resourceType() === "image")
         )
@@ -105,7 +106,7 @@ async function run() {
       });
       async function go(path, label) {
         step = (mobile ? "mobile " : "desktop ") + label;
-        const r = await p.goto(root + path, { waitUntil: "domcontentloaded" });
+        const r = await p.goto(site + path, { waitUntil: "domcontentloaded" });
         ensure(r.status() === 200, "navigation");
       }
       async function width() {
@@ -129,6 +130,16 @@ async function run() {
           .getByText(String(totals[i]), { exact: true })
           .waitFor();
       await width();
+      if (site !== root && !mobile) {
+        const code = await p.evaluate((origin) => new Promise((resolve) => {
+          const socket = new WebSocket(origin.replace(/^https:/, "wss:") + "/ws");
+          socket.onopen = () => socket.send("invalid client payload");
+          socket.onclose = (event) => resolve(event.code);
+          setTimeout(() => resolve(0), 12000);
+        }), root);
+        console.log("WebSocket client write rejected", code);
+        ensure(code === 1008, "WebSocket policy");
+      }
       await go("/register", "registration");
       await p.getByText("Create Account", { exact: true }).waitFor();
       await width();
@@ -147,21 +158,21 @@ async function run() {
         .waitFor();
       await width();
       await go("/admin", "unauthorized");
-      await p.waitForURL(root + "/login");
+      await p.waitForURL(site + "/login");
       if (process.argv.includes("--admin")) {
         step = "admin sign in";
         await go("/admin-login", "admin login");
         const e = config();
-        ensure(p.url() === root + "/admin-login", "Unexpected origin");
+        ensure(p.url() === site + "/admin-login", "Unexpected origin");
         await p.locator("input[type=email]").fill(e.ADMIN_EMAIL);
         await p.locator("input[type=password]").fill(e.ADMIN_PASSWORD);
         const socket = p.waitForEvent("websocket");
         await p.locator("button[type=submit]").click();
-        await p.waitForURL(root + "/admin");
+        await p.waitForURL(site + "/admin");
         await socket;
         await p.getByText("Manual Review Queue").waitFor();
         await width();
-        const state = await p.evaluate(async () => {
+        const state = await p.evaluate(async (apiOrigin) => {
           const headers = {
             Authorization: "Bearer " + localStorage.getItem("disha_token"),
           };
@@ -173,7 +184,7 @@ async function run() {
             "rewards/my",
             "admin/issues/deleted",
           ]) {
-            const r = await fetch("/api/" + name, { headers });
+            const r = await fetch(apiOrigin + "/api/" + name, { headers });
             const j = await r.json();
             if (
               !r.ok ||
@@ -192,7 +203,7 @@ async function run() {
             );
           }
           return values;
-        });
+        }, root);
         ensure(state[0] === "platform_admin" && ws > 0, "admin");
         console.log("Admin role, issues, inbox, rewards, deleted", state);
         await go("/report", "report form");
