@@ -1,3 +1,4 @@
+import { cloudMode, subscribe } from '../utils/cloud';
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
@@ -29,6 +30,27 @@ export const NotificationProvider = ({ children }) => {
   // Socket.io connection
   useEffect(() => {
     if (!user) return;
+    if (cloudMode) {
+      let active = true;
+      let latest;
+      let points;
+      const unsubscribe = subscribe(async () => {
+        try {
+          const [inbox, me] = await Promise.all([api.get('/notifications'), api.get('/auth/me')]);
+          if (!active) return;
+          const items = inbox.data.data;
+          const next = items[0]?._id || null;
+          if (latest !== undefined && next && next !== latest) toast(items[0].message, { icon: '🔔' });
+          latest = next;
+          const total = me.data.user.stats.totalPoints;
+          if (points !== undefined && total > points) toast.success('+' + (total - points) + ' pts');
+          points = total;
+          setNotifications(items);
+          setUnreadCount(inbox.data.unreadCount);
+        } catch { /* Reconcile on the next update. */ }
+      });
+      return () => { active = false; unsubscribe(); };
+    }
     const s = io(process.env.REACT_APP_API_URL?.replace('/api', '') || 'http://localhost:5000');
     s.emit('join', user._id);
     s.on('notification', (notif) => {

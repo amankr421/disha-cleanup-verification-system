@@ -1,0 +1,31 @@
+{
+  "name": "disha-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node bundle.mjs",
+    "check": "wrangler deploy --dry-run",
+    "test": "node bundle.mjs && node test/workflows.mjs && node test/client.mjs",
+    "test:migration": "node bundle.mjs && node test/migrate.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "cors": "2.8.6",
+    "express": "4.22.1",
+    "helmet": "7.2.0",
+    "jose": "6.2.2",
+    "jsonwebtoken": "9.0.3"
+  },
+  "devDependencies": {
+    "dotenv": "16.6.1",
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261216.0",
+    "mongodb": "7.10.1",
+    "prettier": "3.10.3",
+    "wrangler": "4.176.0"
+  },
+  "overrides": {
+    "qs": "6.16.3"
+  }
+}

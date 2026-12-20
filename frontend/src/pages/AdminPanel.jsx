@@ -345,7 +345,7 @@ export default function AdminPanel() {
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, color: '#64748b' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><FiClock /> score: {((issue.mlVerification?.confidenceScore || 0) * 100).toFixed(1)}%</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><FiClock /> score: {issue.mlVerification?.confidenceScore == null ? '—' : (issue.mlVerification.confidenceScore * 100).toFixed(1) + '%'}</span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><FiMapPin /> {issue.category}</span>
                     {issueMode === 'deleted' && <span>Deleted: {issue.deletedAt ? new Date(issue.deletedAt).toLocaleString() : 'N/A'}</span>}
                   </div>

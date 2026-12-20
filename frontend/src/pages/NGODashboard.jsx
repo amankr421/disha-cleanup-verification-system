@@ -30,7 +30,7 @@ export default function NGODashboard() {
 
   const downloadCSV = () => {
     const headers = ['Title','Status','City','Reporter','Date','ML Score'];
-    const rows = reports.map(r => [r.title, r.status, r.location?.city||'', r.reporter?.name||'', r.updatedAt?.split('T')[0]||'', r.mlVerification?.confidenceScore||0]);
+    const rows = reports.map(r => [r.title, r.status, r.location?.city||'', r.reporter?.name||'', r.updatedAt?.split('T')[0]||'', r.mlVerification?.confidenceScore ?? '']);
     const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
     const blob = new Blob([csv], { type:'text/csv' });
     const url = URL.createObjectURL(blob);
@@ -74,7 +74,7 @@ export default function NGODashboard() {
           <h3 style={{ fontSize:15, fontWeight:700, marginBottom:16 }}>🤖 ML Verification Stats</h3>
           <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
             {[
-              ['Avg Confidence', `${((ml.avgConfidence||0)*100).toFixed(1)}%`, '#16a34a'],
+              ['Avg Confidence', ml.avgConfidence == null ? '—' : `${(ml.avgConfidence*100).toFixed(1)}%`, '#16a34a'],
               ['Total Verified', ml.totalVerified||0, '#3b82f6'],
               ['High Confidence (≥90%)', ml.highConfidence||0, '#22c55e'],
               ['Low Confidence (<75%)', ml.lowConfidence||0, '#f59e0b'],
@@ -129,7 +129,7 @@ export default function NGODashboard() {
                   <td style={{ padding:'10px 12px', color:'#64748b' }}>{r.reporter?.name||'—'}</td>
                   <td style={{ padding:'10px 12px' }}>
                     <span style={{ color: r.mlVerification?.confidenceScore>=0.4 ? '#16a34a' : '#d97706', fontWeight:700 }}>
-                      {r.mlVerification?.confidenceScore ? `${(r.mlVerification.confidenceScore*100).toFixed(1)}%` : '—'}
+                      {r.mlVerification?.confidenceScore != null ? `${(r.mlVerification.confidenceScore*100).toFixed(1)}%` : '—'}
                     </span>
                   </td>
                   <td style={{ padding:'10px 12px', color:'#94a3b8' }}>{r.updatedAt?.split('T')[0]}</td>

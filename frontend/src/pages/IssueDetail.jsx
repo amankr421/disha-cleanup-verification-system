@@ -34,7 +34,7 @@ export default function IssueDetail() {
       fd.append('image', file);
       const res = await api.post(`/issues/${id}/after-image`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
       setIssue(res.data.data);
-      toast.success('After image uploaded! ML verification triggered 🤖');
+      toast.success(process.env.REACT_APP_CLOUDFLARE === 'true' ? res.data.message : 'After image uploaded! ML verification triggered 🤖');
     } catch (err) { toast.error(err.response?.data?.message || 'Upload failed'); }
     finally { setUploading(false); }
   };
@@ -288,7 +288,7 @@ export default function IssueDetail() {
                     </div>
                   </div>
                 </>
-              : <p style={{ fontSize: 13, color: '#94a3b8', textAlign: 'center', padding: '12px 0' }}>Awaiting after image for ML verification</p>
+              : <p style={{ fontSize: 13, color: '#94a3b8', textAlign: 'center', padding: '12px 0' }}>{issue.afterImages?.length && process.env.REACT_APP_CLOUDFLARE === 'true' ? 'No automated score. See review status.' : 'Awaiting after image for ML verification'}</p>
             }
           </div>
 

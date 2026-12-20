@@ -1,0 +1,46 @@
+{
+  "name": "disha-migration-local",
+  "main": "dist/worker.js",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "no_bundle": true,
+  "build": {
+    "command": "node bundle.mjs",
+  },
+  "vars": {
+    "FRONTEND_URL": "http://localhost:3000",
+    "ENABLE_PURGE": "false",
+    "ENABLE_ADVISORY": "false",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "disha-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AUTH",
+        "class_name": "Auth",
+      },
+      {
+        "name": "UPDATES",
+        "class_name": "Updates",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["Auth", "Updates"],
+    },
+  ],
+  "triggers": {
+    "crons": ["0 0 1 * *", "*/5 * * * *"],
+  },
+}

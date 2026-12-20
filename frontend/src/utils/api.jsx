@@ -1,3 +1,4 @@
+import { cloudMode, prepareUpload } from './cloud';
 import axios from 'axios';
 
 const api = axios.create({
@@ -6,7 +7,8 @@ const api = axios.create({
 });
 
 // Attach JWT on every request
-api.interceptors.request.use((config) => {
+api.interceptors.request.use(async (config) => {
+  if (cloudMode) await prepareUpload(api, config);
   const token = localStorage.getItem('disha_token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
@@ -14,7 +16,12 @@ api.interceptors.request.use((config) => {
 
 // Handle 401 globally
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (cloudMode && response.config.url === '/auth/change-password' && response.data.token) {
+      localStorage.setItem('disha_token', response.data.token);
+    }
+    return response;
+  },
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem('disha_token');

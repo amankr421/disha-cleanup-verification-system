@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiAward, FiChevronRight, FiUsers, FiFlag, FiCheckCircle, FiZap, FiGift } from 'react-icons/fi';
+import { cloudMode, subscribe } from '../utils/cloud';
 import { io } from 'socket.io-client';
 import Spinner from '../components/Shared/Spinner';
 import api from '../utils/api';
@@ -113,6 +114,7 @@ export default function Leaderboard() {
   useEffect(() => {
     fetchRankings();
 
+    if (cloudMode) return subscribe(() => fetchRankings({ silent: true }));
     const socket = io(process.env.REACT_APP_API_URL?.replace('/api', '') || 'http://localhost:5000');
     socket.on('leaderboardUpdated', () => {
       fetchRankings({ silent: true });
