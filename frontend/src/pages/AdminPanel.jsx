@@ -240,6 +240,7 @@ export default function AdminPanel() {
                     <span style={statusChipStyle(i.status)}>{i.status.replace('_', ' ')}</span>
                   </div>
                   <div style={{ color: '#64748b', fontSize: 12, marginTop: 5 }}>{i.reporter?.name || 'Unknown'} • {i.location?.city || 'Unknown city'}</div>
+                  {i.aiAdvisory && <div style={{ color: '#64748b', fontSize: 12 }}>Advisory only · {i.aiAdvisory.observation} · {i.aiAdvisory.reason}</div>}
                 </div>
               ))}
             </div>
@@ -346,6 +347,7 @@ export default function AdminPanel() {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, color: '#64748b' }}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><FiClock /> score: {issue.mlVerification?.confidenceScore == null ? '—' : (issue.mlVerification.confidenceScore * 100).toFixed(1) + '%'}</span>
+                    {issue.aiAdvisory && <span>Advisory only · {issue.aiAdvisory.observation} · {issue.aiAdvisory.reason}</span>}
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><FiMapPin /> {issue.category}</span>
                     {issueMode === 'deleted' && <span>Deleted: {issue.deletedAt ? new Date(issue.deletedAt).toLocaleString() : 'N/A'}</span>}
                   </div>

@@ -12,7 +12,11 @@ export const runtime = (options = {}) =>
       ...options,
     }),
   );
-export async function schema(db, file = "migrations/0001_init.sql") {
+export async function schema(db, file) {
+  if (!file) {
+    await schema(db, "migrations/0001_init.sql");
+    return schema(db, "migrations/0002_advisory.sql");
+  }
   for (const stmt of readFileSync(file, "utf8")
     .replace(/^--.*$/gm, "")
     .split(";")

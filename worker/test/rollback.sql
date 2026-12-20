@@ -1,4 +1,6 @@
 -- Disposable local D1 rehearsal only. Never apply to a live database.
+DROP TABLE advisory_usage;
+DROP TABLE advisory_runs;
 DROP TABLE period_points;
 DROP TABLE import_shape;
 DROP TABLE month_runs;

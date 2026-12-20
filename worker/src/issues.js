@@ -1,3 +1,4 @@
+import { advisory, attachAdvisories } from "./advisory.js";
 import {
   check,
   uid,
@@ -107,6 +108,7 @@ async function list({ db, q, user }, mode) {
     q,
   );
   await db.populated(p.data, a);
+  if (a) await attachAdvisories(db, p.data);
   return p;
 }
 async function report(ctx) {
@@ -337,6 +339,7 @@ async function after(ctx) {
       now(),
     ),
   );
+  await advisory(db, ctx.env, issue, user._id);
   return {
     data: await db.issue(issue),
     message: "After image uploaded. Awaiting manual review.",

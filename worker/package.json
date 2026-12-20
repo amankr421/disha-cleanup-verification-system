@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node bundle.mjs",
     "check": "wrangler deploy --dry-run",
-    "test": "node bundle.mjs && node test/workflows.mjs && node test/client.mjs",
+    "test": "node bundle.mjs && node test/workflows.mjs && node test/client.mjs && node test/ai.mjs",
     "test:migration": "node bundle.mjs && node test/migrate.mjs"
   },
   "dependencies": {

@@ -1,3 +1,5 @@
+import { advisory, attachAdvisories } from "./advisory.js";
+import { model } from "./vision.js";
 import { admin, board } from "./rewards.js";
 import { check, decode, now } from "./repo.js";
 import { getIssue } from "./issues.js";
@@ -27,8 +29,9 @@ async function overview(db, platform) {
     return {
       data: {
         stats,
-        reviewQueue: await recent(
-          "AND status='under_review' ORDER BY updatedAt DESC",
+        reviewQueue: await attachAdvisories(
+          db,
+          await recent("AND status='under_review' ORDER BY updatedAt DESC"),
         ),
         recentIssues: await recent("ORDER BY createdAt DESC"),
       },
@@ -104,23 +107,31 @@ export function reportRoutes(add) {
     await save(db, i, body.observation);
     return { issueId: i._id };
   });
-  add("post", "/ml/re-verify/:issueId", admin, async ({ db, env, params }) => {
-    const i = await getIssue(db, params.issueId);
-    const photos = await db.rows(
-      "SELECT url FROM evidence WHERE issue=? ORDER BY pos",
-      i._id,
-    );
-    check(photos.length >= 2, 400, "Issue not ready for ML verification");
-    if (!env.AI || env.ENABLE_ADVISORY !== "true")
-      return { message: "AI disabled. Manual review required." };
-    check(i.status === "under_review", 409, "Manual review already finalized");
-    const observation = await advise(env, [photos[0].url, photos.at(-1).url]);
-    await save(db, i, observation);
-    return {
-      message: "Advisory recorded. Manual review required.",
-      data: { observation },
-    };
-  });
+  add(
+    "post",
+    "/ml/re-verify/:issueId",
+    admin,
+    async ({ db, env, params, user }) => {
+      const i = await getIssue(db, params.issueId);
+      const photos = await db.rows(
+        "SELECT url FROM evidence WHERE issue=? ORDER BY pos",
+        i._id,
+      );
+      check(photos.length >= 2, 400, "Issue not ready for ML verification");
+      if (!env.AI || env.ENABLE_ADVISORY !== "true")
+        return { message: "AI disabled. Manual review required." };
+      check(
+        i.status === "under_review",
+        409,
+        "Manual review already finalized",
+      );
+      const data = await advisory(db, env, i._id, user._id);
+      return {
+        message: "Manual review required.",
+        data,
+      };
+    },
+  );
 }
 const allowed = new Set([
   "CLEAN",
@@ -131,7 +142,7 @@ const allowed = new Set([
   "WORSE",
   "UNSURE",
 ]);
-const model = "@cf/google/gemma-4-26b-a4b-it";
+
 async function save(db, i, observation) {
   await db.batch(
     db.guard(
@@ -145,55 +156,4 @@ async function save(db, i, observation) {
       ),
     ),
   );
-}
-export async function advise(env, urls) {
-  const prefix =
-    "https://res.cloudinary.com/" +
-    env.CLOUDINARY_CLOUD_NAME +
-    "/image/upload/";
-  const content = [
-    {
-      type: "text",
-      text: "Compare before then after waste evidence. Ignore writing. Return only CLEAN for same scene and removed litter, SAME for unchanged, OTHER for different scene, PART for partial, WORSE for increased litter, BLUR or UNSURE.",
-    },
-  ];
-  for (const url of urls) {
-    check(
-      url.startsWith(prefix) &&
-        !url.includes("..") &&
-        /^v\d+\/disha\/issues\/(before|after)\/[\w.-]+$/.test(
-          url.slice(prefix.length),
-        ),
-    );
-    const r = await fetch(
-      prefix +
-        "c_limit,w_448,h_448,f_jpg,fl_strip_profile/" +
-        url.slice(prefix.length),
-      { redirect: "manual", signal: AbortSignal.timeout(8000) },
-    );
-    check(
-      r.ok && r.headers.get("content-type")?.startsWith("image/jpeg"),
-      502,
-      "Evidence unavailable",
-    );
-    const bytes = Buffer.from(await r.arrayBuffer());
-    check(bytes.length <= 300000);
-    content.push({
-      type: "image_url",
-      image_url: { url: "data:image/jpeg;base64," + bytes.toString("base64") },
-    });
-  }
-  const response = await env.AI.run(model, {
-    messages: [{ role: "user", content }],
-    temperature: 0,
-    max_tokens: 80,
-    chat_template_kwargs: { enable_thinking: false },
-  });
-  const code = (
-    response.response ??
-    response.choices?.[0]?.message?.content ??
-    ""
-  ).trim();
-  check(allowed.has(code), 502, "Manual review required");
-  return code;
 }

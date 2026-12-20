@@ -13,6 +13,8 @@
     "FRONTEND_URL": "http://localhost:3000",
     "ENABLE_PURGE": "false",
     "ENABLE_ADVISORY": "false",
+    "AI_DAILY_NEURONS": "0",
+    "AI_USER_DAILY": "3",
   },
   "d1_databases": [
     {
