@@ -1,6 +1,7 @@
+import Brand from './Brand';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FiArrowUpRight, FiFeather, FiMail } from 'react-icons/fi';
+import { FiArrowUpRight, FiMail } from 'react-icons/fi';
 import { FaGithub, FaInstagram, FaLinkedin } from 'react-icons/fa6';
 import './Footer.css';
 
@@ -18,7 +19,7 @@ export default function Footer() {
       <div className="end-wrap">
         <div className="end-links">
           <div className="end-brand">
-            <Link className="end-logo" to="/"><FiFeather aria-hidden="true" /> DISHA</Link>
+            <Link className="end-logo" to="/"><Brand dark size={40} /></Link>
             <p>Report local waste, organise cleanups and share the difference through before and after photos.</p>
             <a className="end-repo" href={repository} target="_blank" rel="noopener noreferrer">
               <FaGithub aria-hidden="true" /> DISHA repository <FiArrowUpRight aria-hidden="true" />

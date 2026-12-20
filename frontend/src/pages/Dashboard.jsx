@@ -1,3 +1,4 @@
+import Brand from '../components/Shared/Brand';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiMapPin, FiUsers, FiAward, FiCheckCircle, FiClock, FiBell, FiPlus } from 'react-icons/fi';
@@ -44,9 +45,12 @@ export default function Dashboard() {
     <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px 20px' }}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 className="page-title">Welcome back, {user.name?.split(' ')[0]} 👋</h1>
-          <p className="page-sub">Here's your environmental impact at a glance</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Brand size={38} markOnly />
+          <div>
+            <h1 className="page-title">Welcome back, {user.name?.split(' ')[0]} 👋</h1>
+            <p className="page-sub">Here's your environmental impact at a glance</p>
+          </div>
         </div>
         <Link to="/report" className="btn btn-primary"><FiPlus /> Report New Issue</Link>
       </div>

@@ -21,8 +21,6 @@
 }
 .disha-end a:hover { color: #cbf4a1 }
 .disha-end a:focus-visible { outline: 2px solid #cbf4a1; outline-offset: 4px }
-.disha-end .end-logo { color: white; font-size: 21px; font-weight: 800; letter-spacing: .02em; gap: 11px }
-.end-logo svg { width: 36px; height: 36px; background: linear-gradient(135deg,#16a34a,#15803d); padding: 8px; border-radius: 10px }
 .end-brand p { margin: 12px 0 14px; max-width: 300px; line-height: 1.65 }
 .disha-end .end-repo { color: #d7f6b8; font-size: 13px; font-weight: 600 }
 .end-repo svg { font-size: 16px }

@@ -1,10 +1,11 @@
+import Brand from './Brand';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
 import api from '../../utils/api';
 import {
-  FiFeather, FiMapPin, FiUsers, FiAward, FiBell,
+  FiMapPin, FiUsers, FiAward, FiBell,
   FiUser, FiLogOut, FiPlus, FiMenu, FiX, FiShield, FiHome, FiLayers, FiSearch, FiSettings
 } from 'react-icons/fi';
 
@@ -81,18 +82,12 @@ export default function Navbar() {
   });
 
   return (
-    <nav style={{ background: 'linear-gradient(180deg, rgba(255,255,255,.96), rgba(248,250,252,.92))', backdropFilter: 'blur(14px)', borderBottom: '1px solid rgba(226,232,240,.9)', position: 'sticky', top: 0, zIndex: 100, boxShadow: '0 8px 26px rgba(15,23,42,.06)' }}>
+    <nav className="disha-nav" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,.96), rgba(248,250,252,.92))', backdropFilter: 'blur(14px)', borderBottom: '1px solid rgba(226,232,240,.9)', position: 'sticky', top: 0, zIndex: 100, boxShadow: '0 8px 26px rgba(15,23,42,.06)' }}>
       <div style={{ maxWidth: 1420, margin: '0 auto', padding: '0 14px', minHeight: 78, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
 
         {/* Logo */}
         <Link to="/" onClick={closeMenus} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0, paddingRight: 6 }}>
-          <div style={{ background: 'linear-gradient(135deg,#16a34a,#15803d)', borderRadius: 12, padding: '7px 10px', display: 'flex', alignItems: 'center', boxShadow: '0 6px 14px rgba(22,163,74,.28)' }}>
-            <FiFeather size={20} color="#fff" />
-          </div>
-          <div>
-            <span style={{ fontWeight: 900, fontSize: 20, color: '#1e293b', display: 'block', lineHeight: 1 }}>DISHA</span>
-            <span style={{ fontSize: 11, color: '#16a34a', fontWeight: 600 }}>Cleanups that count</span>
-          </div>
+          <Brand />
         </Link>
 
         {/* Desktop Nav */}
@@ -190,7 +185,7 @@ export default function Navbar() {
               <Link to="/register" className="btn btn-primary"   style={{ padding: '9px 16px', fontSize: 13 }}>Join DISHA</Link>
             </>
           )}
-          <button onClick={() => setOpen(!open)} style={{ background: '#f8fafc', border: '1px solid #dbeafe', cursor: 'pointer', display: 'none', width: 42, height: 42, borderRadius: 12 }} className="mobile-menu-btn">
+          <button aria-label="Toggle navigation" aria-expanded={open} onClick={() => setOpen(!open)} style={{ background: '#f8fafc', border: '1px solid #dbeafe', cursor: 'pointer', display: 'none', width: 42, height: 42, borderRadius: 12 }} className="mobile-menu-btn">
             {open ? <FiX size={22}/> : <FiMenu size={22}/>}
           </button>
         </div>

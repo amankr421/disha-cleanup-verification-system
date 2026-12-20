@@ -1,7 +1,8 @@
+import Brand from '../components/Shared/Brand';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { FiFeather, FiEye, FiEyeOff, FiShield } from 'react-icons/fi';
+import { FiEye, FiEyeOff } from 'react-icons/fi';
 
 import { useAuth } from '../context/AuthContext';
 
@@ -43,9 +44,7 @@ export default function AdminLogin() {
     <div style={{ minHeight: '100vh', background: '#eef7f2', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <div className="card" style={{ width: '100%', maxWidth: 430, padding: '38px 34px' }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <div style={{ width: 56, height: 56, borderRadius: 14, margin: '0 auto 12px', background: 'linear-gradient(135deg,#0f172a,#14532d)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <FiShield size={28} color="#bbf7d0" />
-          </div>
+          <div style={{ display: 'inline-block', marginBottom: 12 }}><Brand markOnly size={54} /></div>
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: '#0f172a' }}>Admin Access</h1>
           <p style={{ margin: '6px 0 0', fontSize: 13, color: '#64748b' }}>Only platform admins can sign in here.</p>
         </div>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220">
+ <defs>
+  <pattern id="blocks" width="128" height="84" patternUnits="userSpaceOnUse" patternTransform="rotate(-26)">
+   <rect width="128" height="84" fill="#ecf1de"/>
+   <path d="M0 0H128V84H0ZM68 0V84M0 45H68" fill="none" stroke="#fffef2" stroke-width="8"/>
+   <path fill="#d5e7cd" d="M11 11h45v21H11zm69 0h36v62H80z"/>
+  </pattern>
+  <g id="pin"><path d="M-21 0a21 21 0 1 1 42 0Q21 15 0 38Q-21 15-21 0" fill="#106649"/><circle r="8" fill="#faffec"/></g>
+ </defs>
+ <path fill="url(#blocks)" d="M0 0h680v220H0z"/>
+ <path fill="#97ce95" d="M65 93l143-70 37 76-143 69zm394 35 89-44 46 91-89 45zM0 0h117L0 56zM562 0l118 79V0"/>
+ <path d="M18 248Q15 126 222 154T466 77T617-36" fill="none" stroke="#79c5bb" stroke-width="50"/>
+ <path d="M-18 215L261 79Q375 25 443 122L518 247M355-10L242 239" fill="none" stroke="#fffef2" stroke-width="17"/>
+ <path d="M111 111L261 79Q375 25 443 122L535 76" fill="none" stroke="#246549" stroke-linecap="round" stroke-width="5" stroke-dasharray="6 12"/>
+ <use href="#pin" x="111" y="73"/><use href="#pin" x="535" y="38"/>
+ <circle cx="305" cy="65" r="11" fill="#f7bf56" stroke="#fff" stroke-width="4"/>
+</svg>

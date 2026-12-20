@@ -2,54 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FiArrowRight,
-  FiCamera,
   FiChevronLeft,
   FiChevronRight,
   FiCheckCircle,
-  FiCpu,
   FiGlobe,
   FiLayers,
-  FiShield,
   FiStar,
-  FiTrendingUp,
-  FiUsers,
   FiZap,
 } from 'react-icons/fi';
 import api from '../utils/api';
 import FieldGuide from './FieldGuide';
-
-const FEATURE_CARDS = [
-  {
-    icon: <FiCamera size={22} color="#16a34a" />,
-    title: 'Photo-based reporting',
-    desc: 'Capture garbage spots with a before-image, location, and category so every issue is easy to trace.',
-  },
-  {
-    icon: <FiCpu size={22} color="#2563eb" />,
-    title: 'Cleanup verification',
-    desc: 'Compare before and after photos to estimate whether the same place was actually cleaned.',
-  },
-  {
-    icon: <FiUsers size={22} color="#7c3aed" />,
-    title: 'Community response',
-    desc: 'Tag local communities so the right members can claim, clean, and close the issue faster.',
-  },
-  {
-    icon: <FiStar size={22} color="#f59e0b" />,
-    title: 'Points and badges',
-    desc: 'Earn points for real impact and move up the leaderboard with clean, verified contributions.',
-  },
-  {
-    icon: <FiShield size={22} color="#ef4444" />,
-    title: 'Admin and NGO review',
-    desc: 'Authorities can review unresolved issues, verify cleanup quality, and oversee progress.',
-  },
-  {
-    icon: <FiTrendingUp size={22} color="#10b981" />,
-    title: 'Impact dashboard',
-    desc: 'Track verified cleanups, community activity, and public progress in one simple place.',
-  },
-];
+import Platform from './Platform';
 
 const STEPS = [
   {
@@ -66,33 +29,6 @@ const STEPS = [
     step: '03',
     title: 'Verify and reward',
     desc: 'DISHA checks the before/after pair, verifies the cleanup, and updates points and ranks.',
-  },
-];
-
-const LATEST_UPDATES = [
-  {
-    icon: <FiUsers size={20} color="#2563eb" />,
-    title: 'Public profiles by username',
-    desc: 'Every user now has a public profile that can be opened with username routes and shared easily.',
-    tag: 'Profile',
-  },
-  {
-    icon: <FiTrendingUp size={20} color="#16a34a" />,
-    title: 'Follow and activity feed',
-    desc: 'Follow users, see their reported/solved/rejected work, and track recent cleanup actions in one place.',
-    tag: 'Social',
-  },
-  {
-    icon: <FiCheckCircle size={20} color="#ea580c" />,
-    title: 'Transparent verification source',
-    desc: 'Issue outcomes now clearly show whether verification came from ML automation or admin review.',
-    tag: 'Trust',
-  },
-  {
-    icon: <FiStar size={20} color="#7c3aed" />,
-    title: 'Issue likes and engagement',
-    desc: 'Users can like issues and support important cleanup reports to increase visibility and response.',
-    tag: 'Engagement',
   },
 ];
 
@@ -327,72 +263,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section style={{ padding: '66px 20px', background: '#ffffff' }}>
-        <div style={{ maxWidth: 1240, margin: '0 auto' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 16, flexWrap: 'wrap', marginBottom: 24 }}>
-            <div>
-              <div className="pill" style={{ background: '#eff6ff', borderColor: '#dbeafe', color: '#1d4ed8', marginBottom: 12 }}>
-                Latest updates
-              </div>
-              <h2 className="section-title">New social and profile features are live</h2>
-              <p className="section-subtitle" style={{ marginTop: 10, maxWidth: 760 }}>
-                Explore user profiles, follow contributors, and understand verification decisions with clearer issue outcomes.
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <Link to="/profile" className="btn btn-secondary" style={{ background: '#f8fafc' }}>
-                Open my profile <FiArrowRight />
-              </Link>
-              <Link to="/issues" className="btn btn-primary">
-                Explore issues <FiLayers />
-              </Link>
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }} className="grid-4">
-            {LATEST_UPDATES.map((item) => (
-              <div key={item.title} className="card" style={{ padding: 18, borderRadius: 18 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-                  <div style={{ width: 42, height: 42, borderRadius: 12, background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {item.icon}
-                  </div>
-                  <span className="badge badge-grey">{item.tag}</span>
-                </div>
-                <h3 style={{ fontSize: 15, fontWeight: 800, color: '#0f172a', marginBottom: 8 }}>{item.title}</h3>
-                <p style={{ fontSize: 13, color: '#64748b', lineHeight: 1.7 }}>{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ padding: '64px 20px', background: 'linear-gradient(180deg, #f8fafc 0%, #ecfdf5 100%)' }}>
-        <div style={{ maxWidth: 1240, margin: '0 auto' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 18, flexWrap: 'wrap', marginBottom: 26 }}>
-            <div>
-              <div className="pill" style={{ background: '#eff6ff', borderColor: '#dbeafe', color: '#1d4ed8', marginBottom: 12 }}>
-                Platform features
-              </div>
-              <h2 className="section-title">Everything needed to manage cleanup work</h2>
-            </div>
-            <Link to="/communities" className="btn btn-secondary" style={{ background: '#fff' }}>
-              Explore communities <FiArrowRight />
-            </Link>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }} className="grid-3">
-            {FEATURE_CARDS.map((card) => (
-              <div key={card.title} className="card" style={{ padding: 22, borderRadius: 20 }}>
-                <div style={{ width: 46, height: 46, borderRadius: 14, background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-                  {card.icon}
-                </div>
-                <h3 style={{ fontSize: 16, fontWeight: 800, color: '#0f172a', marginBottom: 8 }}>{card.title}</h3>
-                <p style={{ fontSize: 14, color: '#64748b', lineHeight: 1.75 }}>{card.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Platform leaders={stats.leaders} />
 
       <FieldGuide groups={stats.groups} leaders={stats.leaders} />
     </div>

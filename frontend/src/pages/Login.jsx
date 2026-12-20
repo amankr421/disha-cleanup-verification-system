@@ -1,9 +1,10 @@
+import Brand from '../components/Shared/Brand';
 import api from '../utils/api';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { FiCheckCircle, FiEye, FiEyeOff, FiFeather } from 'react-icons/fi';
+import { FiCheckCircle, FiEye, FiEyeOff } from 'react-icons/fi';
 
 function AuthSplitLayout({ title, sub, note, leftTitle, leftCopy, highlights, leftBg, children }) {
   return (
@@ -11,9 +12,7 @@ function AuthSplitLayout({ title, sub, note, leftTitle, leftCopy, highlights, le
       <div className="auth-frame">
         <div className="auth-left" style={{ backgroundImage: `url(${leftBg})` }}>
           <div className="auth-left-inner">
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.15)', border: '1px solid rgba(255,255,255,.22)', borderRadius: 999, padding: '8px 14px', marginBottom: 16, fontSize: 13, fontWeight: 700 }}>
-              <FiFeather size={14} /> DISHA Ecosystem
-            </div>
+            <div style={{ marginBottom: 18 }}><Brand dark /></div>
             <h2 style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.1, margin: '0 0 10px' }}>{leftTitle}</h2>
             <p style={{ maxWidth: 420, color: 'rgba(236,253,245,.92)', lineHeight: 1.8, fontSize: 15, marginBottom: 18 }}>{leftCopy}</p>
 
@@ -38,9 +37,7 @@ function AuthSplitLayout({ title, sub, note, leftTitle, leftCopy, highlights, le
           <div className="auth-form-panel">
           <div className="auth-form-card">
             <div style={{ textAlign: 'center', marginBottom: 24 }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 52, height: 52, background: 'linear-gradient(135deg,#16a34a,#15803d)', borderRadius: 14, marginBottom: 12 }}>
-                <FiFeather size={24} color="#fff" />
-              </div>
+              <div style={{ display: 'inline-block', marginBottom: 12 }}><Brand markOnly size={52} /></div>
               <h1 style={{ fontSize: 24, fontWeight: 900, color: '#0f172a', marginBottom: 4 }}>{title}</h1>
               <p style={{ fontSize: 13, color: '#64748b' }}>{sub}</p>
             </div>

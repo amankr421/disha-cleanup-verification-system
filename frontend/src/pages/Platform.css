@@ -1,0 +1,107 @@
+.platform {
+  --pine: #103d32;
+  --fern: #11744b;
+  background: #fff;
+  color: var(--pine);
+  font: 15px/1.65 Inter, Arial, sans-serif;
+}
+.platform-width { width: min(1160px, 88%); margin: auto; padding-block: clamp(52px, 6vw, 88px) }
+.platform h2, .platform h3 { line-height: 1.15; font-weight: 700; letter-spacing: -.045em; text-wrap: balance }
+.platform h2 { font-size: clamp(28px, 3vw, 39px) }
+.platform-label { display: flex; align-items: center; gap: 12px; color: var(--fern); font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: .16em; margin-bottom: 16px }
+.platform-label::before { content: ''; width: 32px; height: 2px; background: currentColor }
+.platform button, .platform a { cursor: pointer; color: var(--fern); border: 0; background: transparent; font: inherit; display: inline-flex; gap: 9px; align-items: center; justify-content: center; text-decoration: none; transition: background .2s, color .2s, transform .2s }
+.platform a { font-size: 14px; font-weight: 700 }
+.platform a:hover { color: var(--pine) }
+.platform :focus-visible { outline: 3px solid #359b64; outline-offset: 3px }
+.platform a svg { transition: transform .2s }
+.platform a:hover svg { transform: translateX(3px) }
+.network { display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 7% }
+.network h2 { font-size: clamp(30px, 3.5vw, 46px); line-height: 1.12 }
+.network em { font-style: normal; color: var(--fern) }
+.network ul { list-style: none; padding: 0; margin-block: 28px; display: grid; gap: 17px }
+.network li { display: flex; gap: 15px; color: #4d665f; text-wrap: pretty }
+.network li svg { margin-top: 4px; font-size: 19px; flex: none; color: var(--fern) }
+.network strong { color: var(--pine); font-weight: 600 }
+.network-actions { display: flex; align-items: center; gap: 24px }
+.network-actions a:first-child { background: var(--pine); color: #fff; padding: 12px 20px; border-radius: 7px }
+.network-actions a:first-child:hover { background: var(--fern); transform: translateY(-2px) }
+.network-scene { display: grid; place-items: center; position: relative; background: #e7f3e8; padding: 54px 12%; overflow: hidden; border-radius: 12px; isolation: isolate }
+.network-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #75ae8a; stroke-width: 1.5; fill: none; stroke-dasharray: 5 6; z-index: -1 }
+.network-heart, .network-chat { position: absolute; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 23px; color: var(--pine); transition: transform .3s }
+.network-heart { right: 6%; top: 12%; background: #ffdb8d; transform: rotate(12deg) }
+.network-chat { left: 5%; bottom: 22%; color: white; background: #147755; transform: rotate(-12deg) }
+.network-scene:hover :is(.network-heart,.network-chat) { transform: translateY(-4px) }
+.network-preview { background: white; border-radius: 10px; width: min(100%, 375px); min-width: 0; overflow: hidden; box-shadow: 0 14px 36px #13493112 }
+.network-cover { height: 116px; background: #d9eed9 url('./network-map.svg') center/cover }
+.network-person { text-align: center; padding-inline: 8% }
+.network-initial { display: grid; place-items: center; width: 72px; height: 72px; margin: -36px auto 13px; border: 4px solid #fff; border-radius: 50%; background: var(--pine); color: #d5f5ae; font-size: 22px; font-weight: 700; text-transform: uppercase }
+.network-person h3 { font-size: 21px; letter-spacing: -.025em; overflow-wrap: anywhere }
+.network-person p { color: #526b62; font-size: 13px; margin-top: 3px; overflow-wrap: anywhere }
+.network-person dl { display: flex; margin-block: 20px }
+.network-person dl div { flex: 1; display: flex; flex-direction: column-reverse }
+.network-person dl div + div { border-left: 1px solid #dbe8de }
+.network-person dt { font-size: 12px; color: #526b62 }
+.network-person dd { font-size: 20px; font-weight: 700; line-height: 1.3 }
+.network-links { display: flex; align-items: center; justify-content: space-between; padding: 11px 6%; border-top: 1px solid #deebe3; gap: 6px }
+.network-links div { display: flex; gap: 6px }
+.network-links a { font-size: 13px }
+.network-links button { width: 39px; height: 39px; border-radius: 50%; color: var(--pine); border: 1px solid #cadfd3; font-size: 18px }
+.network-links button:hover { background: var(--pine); color: white }
+.tools-section { background: #f4f8f3 }
+.tools-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 7%; margin-top: 40px; align-items: center }
+.tools-list { border-top: 1px solid #c5d8ce }
+.tools-list button { position: relative; width: 100%; min-height: 75px; padding: 16px 5px; justify-content: flex-start; gap: 16px; font-size: 17px; letter-spacing: -.02em; font-weight: 600; text-align: left; line-height: 1.35; color: #406256; border-bottom: 1px solid #c5d8ce }
+.tools-list button svg { font-size: 21px; flex: none; stroke-width: 1.7 }
+.tools-list button svg:last-child { margin-left: auto; opacity: .55; width: 18px; transform: rotate(-45deg); transition: transform .25s }
+.tools-list button:hover, .tools-list [aria-pressed=true] { color: #07653e }
+.tools-list [aria-pressed=true]::after { content: ''; position: absolute; height: 2px; left: 0; right: 0; bottom: -1px; background: var(--fern) }
+.tools-list [aria-pressed=true] svg:last-child { transform: none; opacity: 1 }
+.tools-story { overflow: hidden; border-radius: 12px; background: var(--pine); color: white; animation: story-in .26s ease-out }
+.tools-picture { background: #d9eed9 url('./park.svg') center/cover; height: 228px; display: grid; place-items: center }
+.tools-focus { position: relative; width: 45%; height: 66%; display: grid; place-items: center; background: #0b483412; outline: 1px solid #fff8 }
+.tools-focus::after { content: ''; position: absolute; inset: -2px; border: 3px solid white; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0, 24px 0, 24px 24px, 0 24px, 0 calc(100% - 24px), 24px calc(100% - 24px), 24px 100%, calc(100% - 24px) 100%, calc(100% - 24px) calc(100% - 24px), 100% calc(100% - 24px), 100% 24px, calc(100% - 24px) 24px, calc(100% - 24px) 0, 0 0) }
+.tools-focus svg { width: 66px; height: 66px; padding: 16px; color: var(--pine); background: white; border-radius: 50%; stroke-width: 1.7 }
+.tools-text { padding: 30px 36px; min-height: 224px; display: flex; flex-direction: column; align-items: flex-start }
+.tools-text h3 { font-size: 26px; letter-spacing: -.03em }
+.tools-text p { color: #d1e6db; margin: 12px 0 18px; text-wrap: pretty }
+.tools-text a { color: #c5f19f; margin-top: auto }
+.tools-text a:hover { color: white }
+@keyframes story-in { from { opacity: .65; transform: translateY(4px) } }
+@media (max-width: 1000px) {
+  .network, .tools-grid { gap: 4% }
+  .network-scene { padding: 40px 7% }
+  .network-heart, .network-chat { width: 40px; height: 40px; font-size: 19px }
+  .network-heart { right: 3% }
+  .network-chat { left: 2% }
+  .tools-text { padding: 26px; min-height: 255px }
+  .tools-list button { font-size: 15px; gap: 12px; min-height: 80px }
+}
+@media (max-width: 760px) {
+  .network, .tools-grid { grid-template-columns: minmax(0, 1fr); gap: 30px }
+  .network-scene { padding: 32px 7% }
+  .network-actions { gap: 16px }
+  .network-links { padding-inline: 5% }
+  .network-links a { gap: 4px }
+  .network-cover { height: 96px }
+  .tools-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 14px }
+  .tools-list button { font-size: 14px; padding: 12px 0; gap: 9px; min-height: 65px }
+  .tools-list button svg:first-child { font-size: 18px }
+  .tools-list button svg:last-child { display: none }
+  .tools-picture { height: 170px }
+  .tools-text { padding: 24px; min-height: 245px }
+  .tools-text h3 { font-size: 23px }
+  .tools-grid { margin-top: 24px }
+}
+@media (max-width: 400px) {
+  .network-actions a { font-size: 13px }
+  .network-actions a:first-child { padding: 12px 14px }
+  .network-links a { font-size: 12px }
+  .network-links button { width: 34px; height: 34px }
+  .tools-list button { font-size: 13px; gap: 6px; overflow-wrap: anywhere }
+  .tools-text { min-height: 228px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tools-story { animation: none }
+  .platform * { transition: none !important }
+}

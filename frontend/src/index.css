@@ -220,6 +220,18 @@ section { scroll-margin-top: 88px; }
   }
 }
 
+.disha-nav a.btn { text-decoration: none }
+@media (min-width: 901px) and (max-width: 1320px) {
+  .disha-nav .desktop-nav:has(> a) { display: none !important }
+  .disha-nav .mobile-menu-btn { display: inline-flex !important; align-items: center; justify-content: center }
+  .disha-nav .mobile-nav { display: block !important }
+}
+@media (max-width: 450px) {
+  .disha-nav div:has(> .mobile-menu-btn) > a[href="/register"] { display: none }
+}
+@media (max-width: 355px) {
+  .disha-nav div:has(> .mobile-menu-btn) > a[href="/login"] { display: none }
+}
 @media (max-width: 900px) {
   .desktop-nav { display: none !important; }
   .mobile-menu-btn { display: inline-flex !important; align-items: center; justify-content: center; }
