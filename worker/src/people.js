@@ -406,13 +406,18 @@ export function peopleRoutes(add) {
               "UPDATE community_stats SET totalMembers=totalMembers+1 WHERE community=?",
               id,
             ),
-            grant(db, {
-              user: u,
-              type: "community_join",
-              points: constants.POINTS.COMMUNITY_JOIN,
-              description: "Joined community: " + c.name,
-              relatedCommunity: id,
-            }).ops,
+            !(await db.count(
+              "rewards WHERE user=? AND relatedCommunity=? AND type='community_join'",
+              u,
+              id,
+            )) &&
+              grant(db, {
+                user: u,
+                type: "community_join",
+                points: constants.POINTS.COMMUNITY_JOIN,
+                description: "Joined community: " + c.name,
+                relatedCommunity: id,
+              }).ops,
           );
         } else {
           check(

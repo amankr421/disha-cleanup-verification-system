@@ -301,6 +301,10 @@ try {
   await post(community + "/join", V, null, 400);
   await post(community + "/join", O);
   await post(community + "/leave", O);
+  const earned = (await get("/auth/me", O)).user.stats.totalPoints;
+  await post(community + "/join", O);
+  assert.equal((await get("/auth/me", O)).user.stats.totalPoints, earned);
+  await post(community + "/leave", O);
   await post(community + "/leave", R, null, 400);
   assert.equal((await get(community)).data.members.length, 2);
   console.log("PASS profiles, privacy, social graph and membership");
@@ -393,6 +397,8 @@ try {
     "PASS signed uploads, size, type, authorization, replay, claim race, geographic search and review isolation",
   );
   await patch(path + "/status", V, { status: "verified" }, 403);
+  await patch(path + "/status", R, { status: "verified" }, 403);
+  await patch(path + "/status", N, { status: "rejected" }, 403);
   await patch(path + "/status", N, { status: "under_review" });
   await patch(manage + "/review", V, { status: "verified" }, 403);
   const verified = (

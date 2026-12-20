@@ -350,6 +350,25 @@ async function review({ db, user, params, body }, platform) {
     i = await getIssue(db, issue),
     { status } = body;
   check(ISSUE_STATUSES.includes(status), 400, "Invalid status value");
+  // Creating a community must never confer permission to finalize or reopen a decision.
+  if (user.role !== "platform_admin") {
+    check(
+      !["verified", "rejected", "closed"].includes(status) &&
+        !["verified", "rejected", "closed"].includes(i.status),
+      403,
+      "Platform review required",
+    );
+    if (user.role === "community_admin")
+      check(
+        await db.one(
+          "SELECT 1 FROM communities c JOIN issue_tags t ON c._id=t.community WHERE t.issue=? AND c.admin=? AND c.isActive=1",
+          issue,
+          user._id,
+        ),
+        403,
+        "Community not assigned",
+      );
+  }
   const actor = user._id,
     reason = body.note
       ? text(body.note, 1000)

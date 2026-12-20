@@ -1,0 +1,86 @@
+# DISHA Phase 5 · production readiness
+
+20 December 2026 · `cloudflare-migration` · based on `4155f13`
+
+**Gated staging deployed. Hold production.** Live Google sign-in, real mail delivery, a restricted production upload policy, long-term account capacity and production cutover validation remain open. No production route was enabled. No MokshaYatra project, original database, localhost source or existing Cloudinary asset was changed. No paid service was enabled.
+
+## Environment and access
+
+[Open staging](https://disha-stg-4155f13.aman06052004.workers.dev). The access key and separate synthetic reviewer email and password are in the local ignored file `worker/.private/access.json`. Enter the key at the gate and use `/admin-login` for review. Keep the file private. Use only synthetic records. The host-only Secure, HttpOnly, SameSite Strict cookie has an eight-hour browser lifetime. The underlying shared key remains valid until rotated. No key is embedded in the bundle or a query string. Staging does not represent a production identity perimeter. The gate protects GETs, assets, SPA routes, APIs and WebSockets. Anonymous access is 403. Preview URLs, custom routes, purge and cron are off.
+
+[Staging configuration](worker/staging.json) uses Worker `disha-stg-4155f13`, Static Assets `ASSETS` from `frontend/build`, `DB` on `disha-stg-db-4155f13` in APAC, SQLite Durable Objects `AUTH` / Auth and `UPDATES` / Updates, and Workers AI `AI`. D1 migrations 0001 and 0002 plus three synthetic reviewer statements succeeded. Browser registrations created only synthetic @example.invalid accounts. The upload prefix is `disha/issues/{before,after}/stg4155f13_` followed by a random ID. Signed requests with overwrite disabled use the existing ml_default preset. New staging images were kept as authorized. Nothing went to R2.
+
+## Integration and fixes
+
+- React uses same-origin /api and /ws. Worker-first routing protects the staging application and handles SPA navigation. No localhost service or Python process participates. Cloudinary receives direct uploads without the DISHA JWT. D1 checks owner, intent, metadata and replay. The build excludes source maps. Existing UI styling and branding remain. Narrow layouts stack panels for issue, report, dashboard, community, leaderboard and admin views.
+- [Worker entry](worker/src/index.js) checks origin and rate limits, routes refresh-only WebSockets and hands the Express API to 16 randomly selected internal object IDs in the existing AUTH binding. These use distinct names from password hashing and rate-limit objects. No extra class, service or externally addressable object endpoint was added. The change trades one more Durable Object call per API request and additional latency for HTTP CPU headroom. Monitoring object duration is essential. The [Worker HTTP CPU allowance](https://developers.cloudflare.com/workers/platform/limits/) is 10 ms on Free. [Durable Object CPU](https://developers.cloudflare.com/durable-objects/platform/limits/) defaults to 30 seconds per invocation.
+- An initial valid upload pair took the manual fallback. Both transformed JPEGs subsequently passed direct inspection. Changed retrieval to manual redirect handling with strict status checks, one bounded retry for selected transient HTTP errors and more precise failure reasons. The first cause cannot be established conclusively. The next two new synthetic pairs reached Gemma. The system never follows a redirect to another host.
+- Only platform administrators can finalize or reopen a final decision. Previously a community creator could finalize via the generic status route. Community-admin privileges now check administration of a tagged group. The UI refreshes current membership after joining or leaving. Rejoining cannot repeatedly earn the same membership bonus. Existing reward records are untouched. Admin recommendations show manual review separately from final outcomes. No generated confidence or automatic reward.
+- Added a Google Identity Services button when configured and a recovery form using the existing login design. [Authentication](worker/src/auth.js) limits reset requests per email, stores only a digest of the random 15-minute token, uses the URL fragment instead of a query parameter and invalidates sessions on successful password replacement. No password disclosure. The old auth error interceptor was redirecting on failed login. It now handles invalid sessions without hiding normal sign-in errors. SMTP failures can still prevent delivery. Recovery returns a generic response for eligible and unknown addresses when configured.
+- Homepage metrics now show a dash when unavailable. This was prompted by real HTTP 429 responses during the shared-IP test. The rate limit remains 200 API/socket requests per IP per 15-minute window with tighter sensitive endpoint and account limits. Shared networks or multiple tabs can exhaust it. Measure real use and reduce redundant refresh traffic before scaling.
+
+## Browser and integration evidence
+
+Headless installed Google Chrome with isolated contexts, desktop 1440 × 950 and mobile emulation 390 × 844 with touch. These are browser tests, not physical-device tests. Synthetic coordinates and a local geocoding response avoided sharing location. External fonts, maps and unrelated images were blocked by the harness. Visual fidelity, real GPS and third-party map availability require a separate pass.
+
+| Workflow | Evidence |
+|---|---|
+| Gated homepage and statistics | Gate form and secure cookie passed on desktop and mobile. The three displayed totals matched API counts of 2 issues, 2 communities and 4 leaderboard users at the time of the check, before the last registration run. |
+| Registration, login and admin access | Each of three hosted workflows registered two users, exercised password login, redirected a non-admin away from /admin, and opened the seeded admin dashboard through its login form. |
+| Communities, issue creation, ownership | Created a community, joined from a second context, tagged a report, pinned location, uploaded the synthetic before image, claimed the issue and submitted after evidence. All three hosted flows passed the signed browser uploads and server checks. |
+| Review and rewards | Initial hosted desktop run recorded UNSURE and manual approval. Volunteer had 55 points including 5 for joining. Revised mobile run displayed CLEAN, manually rejected and retained only 5 points. Final desktop retest displayed CLEAN and the admin approved, giving 55 points. Each run checked a leaderboard entry, two inbox notifications and 15 refresh frames across contexts. No JS page exceptions in the three runs. Six new synthetic Cloudinary assets retained. |
+| AI | Hosted D1 showed an unavailable attempt with no measured inference and two CLEAN at 808 and 703 ms, 14.2727 neurons total. Gemma described visible litter disappearing in the synthetic drawing. This tests plumbing only. It does not validate real cleanup, scene identity or geolocation. Keep the [Phase 4 limitations](PHASE_4_AI_INTEGRATION_REPORT.md). The 100-neuron daily setting reserves 25 per call, three attempts per actor. Local D1 tests exercise concurrent quota claims, duplicate bypass, malformed replies, quota errors, timeout handling and zero AI rewards. No intentional exhaustion of the shared provider allowance. |
+| OAuth and recovery | Both browser sizes passed a local signed Google credential with test JWKS. Both completed emailed-link recovery through an in-memory SMTP transport, 587 STARTTLS and 465 implicit TLS protocol paths, then logged in with the new password. Old session rejected and replay returned 400. Network TLS, real Google consent, DNS, SMTP provider acceptance and inbox delivery were not tested. Staging correctly returned 503 for both missing configurations. |
+| Authorization | Hosted probes returned 403 without gate access, 401 with missing and bad JWTs, 403 for another origin, 403 to a regular account requesting admin overview and 200 after synthetic admin login. The hosted browser runs also denied authenticated non-admin overview. |
+| Local regressions | API contracts 57/57, WebSocket origin and invalidation, role restrictions, manual moderation, password cost 12, reward duplication, simulated purge recovery, rollover, client upload isolation and model failure tests. Both local browser workflows passed with simulated upload transport. |
+| Migration | Two isolated D1 reconstructions matched 536 source records exactly per run. 10 users, 2 communities, 47 issues, 41 rewards, 424 notifications and 12 rankings. Preserved 28 deleted issues, 10 cost-12 credentials, all 92 image references and relations. Failed-batch rollback, disposable teardown/reapply, foreign keys and unchanged source passed. No real records were imported into staging. |
+
+## CPU and shared quotas
+
+Sanitized Wrangler tail samples in milliseconds. HTTP percentiles and maxima below use only events with outcome ok, including intentional 4xx/503 tests. Navigations and closing tabs also produced canceled requests and disconnected response streams. Samples are not billing counters.
+
+| Test window | OK HTTP samples | HTTP p50 / p95 / max CPU | AUTH max CPU including bcrypt | UPDATES max CPU |
+|---|---:|---:|---:|---:|
+| Initial desktop and probes | 113 | 4 / 12 / 33 | 566 | 0 |
+| Revised mobile and gate | 114 | 1 / 1 / 6 | 593 | 0 |
+| Final desktop and probes | 92 | 1 / 2 / 3 | 490 | 0 |
+
+Initial registration reached 22 ms and login 33 ms. Successful responses alone could not demonstrate compatibility. The revised HTTP path stayed below 10 ms in both observed windows. Final login used 1–3 ms HTTP CPU, registration 1–3 ms, after-image 1 ms and admin review 1 ms. Final after-image HTTP wall time was 3,945 ms. Object work remains real and is metered separately. Zero in tail reflects measurement precision. No production load, long-lived socket, monthly cron or real SMTP CPU guarantee. [Free DO pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/) includes 100,000 requests and 13,000 GB-s daily. Monitor duration and calls per page, especially across shared users.
+
+Read-only subscription checks returned one standard account and no subscriptions before and after staging. This is the same Free evidence used earlier. Account analytics since UTC midnight showed 453 Worker requests before and 972 at the last check. Staging filter reported 514 requests and zero Worker execution errors, mixed-version CPU p50 1,183 µs and p99 12,244 µs. The latter includes the initial slower version. Account [D1](https://developers.cloudflare.com/d1/platform/pricing/) totals went from 2,196 rows read / 0 written to 8,187 / 561. Staging filter showed 5,957 / 561. Durable Object analytics returned no groups despite tail evidence of activity, so exact billed requests and GB-seconds remain unverified.
+
+Account [AI analytics](https://developers.cloudflare.com/workers-ai/platform/pricing/) went from 40 calls and 327.664 neurons to 41 and 334.800. At that point D1 already recorded two new Gemma responses totaling 14.273 neurons, so use the larger application measurement for planning. Analytics are asynchronous and account totals include other traffic. No claim that quota is dedicated or future monthly cost is guaranteed. No new billing subscriptions or external hosting.
+
+
+## Release checks and operation
+
+[Browser suite](worker/test/browser.mjs), [provider tests](worker/test/providers.mjs), [homepage checks](worker/test/homepage.mjs), [HTTP probes](worker/test/staging.mjs), [sanitized tail](worker/tools/tail.mjs) and [local provisioning](worker/tools/staging.mjs) are in the migration branch. Use Node 24, npm, installed Chrome and the committed locks. Local run from the migration root in PowerShell:
+
+```powershell
+Set-Location frontend
+npm.cmd ci --legacy-peer-deps --ignore-scripts
+$env:REACT_APP_CLOUDFLARE='true'
+$env:REACT_APP_API_URL='/api'
+$env:GENERATE_SOURCEMAP='false'
+npm.cmd run build
+Set-Location ../worker
+npm.cmd ci
+npm.cmd test
+npm.cmd run test:migration
+node test/browser.mjs
+node test/browser.mjs --mobile
+```
+
+The migration test needs the authorized local source configuration described in Phase 3. For provider simulation only, repeat the frontend build with `BUILD_PATH=../worker/.private/ui` and `REACT_APP_GOOGLE_CLIENT_ID=test-client.apps.googleusercontent.com`, then run `node test/providers.mjs` from worker. Clear both variables before the normal build. Do not deploy this test bundle. Staging checks require the local access file. The browser suite with `--staging` creates synthetic accounts and signed uploads and can consume AI quota. Obtain authorization for future hosted runs. Never rerun the seed against a populated database.
+
+- Staging build has six static files, 302.68 kB JS and 8.23 kB CSS gzip. Wrangler reported 1,520.29 KiB Worker raw, 388.71 KiB gzip and 44 ms startup for version `67ff2c38-e31b-4eb3-9806-3bc9cd353df4`. CRA still warns about Browserslist and fs.F_OK. Worker npm audit reported zero known vulnerabilities. This does not audit all frontend packages.
+- Git ignore checks covered .private, secrets, seed, tail, environment, database and export examples. The tracked tree and built browser JS were scanned against configured sensitive values, staging credentials and cost-12 hashes. The local Mongo URI example has no user information. The Google secret example is a placeholder. This scan does not certify previous Git history or remote GitHub settings. No push. Keep all future snapshots in ignored private directories outside static assets. Protect the local secrets file and rotate keys before any public use.
+- [Google Identity Services](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) uses a popup callback with a matching browser and Worker client ID. The exact staging JavaScript origin is `https://disha-stg-4155f13.aman06052004.workers.dev` with no path. A redirect URL is not used in this mode. Add the separately approved production origin later. No Google console changes were made. Use a test identity and verify consent and invalid tokens live before release.
+- Configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and FROM_EMAIL privately. Check [Workers socket restrictions](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/), SMTP AUTH PLAIN after TLS, sender verification, actual delivery, account verification and recovery links with an authorized recipient. No real messages were sent. Verification mail cron is deliberately off on staging. Validate a restricted signed Cloudinary preset, original upload byte limits, orphan handling and quota alerts. Existing preset acceptance for synthetic files does not certify hostile input controls. Review privacy, token storage, account linking and WebSocket fan-out before public release.
+
+## Phase 6 only, after separate approval
+
+1. Reconfirm Free status, reserve headroom for MokshaYatra, review real traffic peaks and set an incident stop threshold. Obtain distinct approved production names, domain and origin. Do not edit staging into production. Use a separate worker/production.json derived from staging with a unique name, new empty D1, independent SQLite objects, same bindings and revision migration, no staging flag or gate secret, public preview off and no scheduled jobs during rehearsal. Use [selective Worker-first routing](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) for /api/*, /api, /ws and /health to avoid charging static requests against Worker quota. Use a restricted upload preset. Keep purge and AI disabled until approvals and budget checks.
+2. Only after authorization run `npx wrangler d1 create <approved-production-db>`, put its returned ID in production.json and use `npx wrangler d1 migrations apply DB --remote -c production.json`. Freeze source writes, back up, convert a fresh consistent snapshot, import to empty production D1 through a reviewed private importer, validate reverse reconstruction and foreign keys, compare IDs, roles, timestamps, hashes, soft deletes, evidence and all counts. The current conversion harness targets isolated local bindings. Remote data transport and post-cutover replay still require rehearsal. Do not upload the staging seed or local rollback.sql.
+3. Build for same-origin /api with the approved public Google client ID. Use distinct secrets including JWT_SECRET, Cloudinary credentials and SMTP credentials. Configure GOOGLE_CLIENT_ID, FRONTEND_URL and optional ML_CALLBACK_SECRET separately. Check `npx wrangler deploy --dry-run -c production.json`. After explicit go-live authorization use `npx wrangler deploy -c production.json --secrets-file .private/production-secrets.json`. Smoke-test before directing real traffic. Enable monthly and five-minute triggers only on the active system. Monitor D1 writes, CPU, DO duration, websocket refresh traffic and provider failures.
+4. Keep the old service and source intact. If validation fails before traffic, retain the original route. After writes begin, freeze traffic, export and reconcile the D1 delta before reverting routes. A Worker version rollback does not roll back data. Keep the staging environment gated until the owner separately approves removal.

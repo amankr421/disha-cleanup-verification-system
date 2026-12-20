@@ -96,6 +96,7 @@ export async function advisory(db, env, issue, actor, request = fetch) {
       const bytes = await Promise.all(
         images.map((row) => photo(env.CLOUDINARY_CLOUD_NAME, row, request)),
       );
+      reason = "Image fingerprint unavailable.";
       const [beforeHash, afterHash] = bytes.map(hash);
       // D1 serializes this update, so simultaneous copies cannot both claim a fresh hash.
       const fresh = await db
@@ -121,6 +122,7 @@ export async function advisory(db, env, issue, actor, request = fetch) {
           observation: "DUPLICATE",
           reason: "Previously seen evidence. Check reuse or reversed order.",
         });
+      reason = "Budget reservation unavailable.";
       const id = uid();
       // A single conditional insert reserves the full allowance before any billable work.
       const reserved = await db
@@ -167,7 +169,9 @@ export async function advisory(db, env, issue, actor, request = fetch) {
           { neurons, latency: latency ?? Date.now() - start },
         );
       }
-    } catch {
+    } catch (e) {
+      if (/^http-\d{3}$/.test(e.message))
+        reason = "Image provider returned " + e.message.slice(5) + ".";
       return await finish({ ...manual, reason });
     }
   } catch {

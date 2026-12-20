@@ -1,3 +1,7 @@
+import { waitUntil } from "cloudflare:workers";
+import { createHash } from "node:crypto";
+import { mail } from "./jobs.js";
+const digest = (token) => createHash("sha256").update(token).digest("hex");
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { DurableObject } from "cloudflare:workers";
@@ -144,6 +148,65 @@ async function session(db, env, id, expected) {
   };
 }
 export function authRoutes(add) {
+  add("post", "/auth/forgot-password", null, async ({ db, env, body }) => {
+    check(
+      env.SMTP_HOST && env.SMTP_PASS && env.SMTP_USER,
+      503,
+      "Password recovery requires configured email delivery.",
+    );
+    const email = text(body.email, 254).toLowerCase();
+    const result = {
+      message: "If an eligible account exists, a reset link will be sent.",
+    };
+    if (!(await account(env, email).allow("recovery", 3))) return result;
+    const token = uid() + uid();
+    const r = await db
+      .update(
+        "users",
+        {
+          resetPasswordToken: digest(token),
+          resetPasswordExpire: new Date(Date.now() + 900000).toISOString(),
+        },
+        "email=? AND isActive=1 AND password IS NOT NULL",
+        email,
+      )
+      .run();
+    if (r.meta.changes)
+      waitUntil(
+        mail(env, email, token, true).catch(() =>
+          console.warn("Password reset mail failed"),
+        ),
+      );
+    return result;
+  });
+  add("post", "/auth/reset-password", null, async ({ db, env, body }) => {
+    const hash = digest(text(body.token, 48));
+    const where =
+      "resetPasswordToken=? AND resetPasswordExpire>? AND isActive=1";
+    const u = await db.one(
+      "SELECT _id,email FROM users WHERE " + where,
+      hash,
+      now(),
+    );
+    check(u, 400, "Invalid or expired reset link");
+    const password = limited(
+      await account(env, u.email).hash(validatePassword(body.password)),
+    );
+    await db.batch(
+      db.guard(
+        db.sql(
+          "UPDATE users SET password=?,sessionVersion=sessionVersion+1,resetPasswordToken=NULL,resetPasswordExpire=NULL,updatedAt=? WHERE _id=? AND " +
+            where,
+          password,
+          now(),
+          u._id,
+          hash,
+          now(),
+        ),
+      ),
+    );
+    return { message: "Password reset. Sign in again." };
+  });
   for (const action of ["login", "register"])
     add("post", "/auth/" + action, null, async ({ db, env, body: b }) => {
       secret(env);

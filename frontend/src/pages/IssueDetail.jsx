@@ -108,15 +108,15 @@ export default function IssueDetail() {
     return communityId && normalizedUserCommunityIds.includes(String(communityId));
   });
 
-  const isPrivilegedRole = ['platform_admin', 'community_admin', 'ngo'].includes(user?.role);
+  const isPrivilegedRole = ['platform_admin', 'ngo'].includes(user?.role) || (user?.role === 'community_admin' && isTaggedMember);
   const isAssignedVolunteer = user && issue.assignedVolunteer?._id === user._id;
   const isReporter = user && issue.reporter?._id === user._id;
   const canRelease = !!user && !!issue.assignedVolunteer && ['pending', 'in_progress'].includes(issue.status) && (isAssignedVolunteer || isPrivilegedRole);
   const canClaim = !!user && isTaggedMember && !issue.assignedVolunteer && ['pending', 'in_progress'].includes(issue.status);
-  const canUpload = !['verified','rejected'].includes(issue.status) && (
+  const canUpload = !['verified','rejected','closed'].includes(issue.status) && (
     isPrivilegedRole ||
     isAssignedVolunteer ||
-    (!issue.assignedVolunteer && isReporter)
+    (!issue.assignedVolunteer && isReporter && !issue.taggedCommunities?.length)
   );
   const canViewDetailedLocation = !!issue.assignedVolunteer && !!user && (isAssignedVolunteer || isPrivilegedRole || isReporter);
   const fallbackPostalCode = issue.location?.address?.match(/\b\d{6}\b/)?.[0] || '';
@@ -138,7 +138,7 @@ export default function IssueDetail() {
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 20px' }}>
       <button onClick={() => navigate(-1)} style={{ background: 'none', border: 'none', color: '#16a34a', fontWeight: 600, cursor: 'pointer', fontSize: 14, marginBottom: 20 }}>← Back</button>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 24 }}>
+      <div className="disha-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 24 }}>
         {/* Main */}
         <div>
           <div className="card" style={{ overflow: 'hidden', marginBottom: 20 }}>
@@ -288,7 +288,7 @@ export default function IssueDetail() {
                     </div>
                   </div>
                 </>
-              : <p style={{ fontSize: 13, color: '#94a3b8', textAlign: 'center', padding: '12px 0' }}>{issue.afterImages?.length && process.env.REACT_APP_CLOUDFLARE === 'true' ? 'No automated score. See review status.' : 'Awaiting after image for ML verification'}</p>
+              : <p style={{ fontSize: 13, color: '#94a3b8', textAlign: 'center', padding: '12px 0' }}>{issue.afterImages?.length && process.env.REACT_APP_CLOUDFLARE === 'true' ? (issue.status === 'under_review' ? 'Manual review required. No automated score.' : 'See final review status.') : 'Awaiting after image for ML verification'}</p>
             }
           </div>
 

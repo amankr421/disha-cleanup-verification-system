@@ -1,3 +1,4 @@
+import api from '../utils/api';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -59,8 +60,27 @@ export function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, googleLogin } = useAuth();
   const navigate = useNavigate();
+
+  const googleButton = React.useRef(null);
+  React.useEffect(() => {
+    const client_id = process.env.REACT_APP_GOOGLE_CLIENT_ID;
+    if (!client_id || !googleButton.current) return;
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.onload = () => {
+      if (!googleButton.current) return;
+      const service = window.google.accounts.id;
+      service.initialize({ client_id, callback: async ({ credential }) => {
+        try { await googleLogin(credential); navigate('/dashboard'); }
+        catch { toast.error('Google login failed'); }
+      }});
+      service.renderButton(googleButton.current, { theme: 'outline', size: 'large' });
+    };
+    document.head.appendChild(script);
+    return () => script.remove();
+  }, [googleLogin, navigate]);
 
   const handle = async (e) => {
     e.preventDefault();
@@ -108,9 +128,11 @@ export function Login() {
           {loading ? 'Signing in...' : 'Sign In'}
         </button>
         <p style={{ textAlign: 'center', fontSize: 13, color: '#94a3b8' }}>
+          {process.env.REACT_APP_CLOUDFLARE === 'true' && <><Link to="/forgot-password">Forgot password?</Link><br /></>}
           Don't have an account? <Link to="/register" style={{ color: '#16a34a', fontWeight: 700, textDecoration: 'none' }}>Join DISHA</Link>
         </p>
       </form>
+      <div ref={googleButton} />
     </AuthSplitLayout>
   );
 }
@@ -171,3 +193,29 @@ export function Register() {
 }
 
 export default Login;
+
+export function Recovery({ reset }) {
+  const [token] = useState(() => window.location.hash.slice(1));
+  const [message, setMessage] = useState('');
+  const navigate = useNavigate();
+  React.useEffect(() => {
+    if (reset && window.location.hash) window.history.replaceState(null, '', window.location.pathname);
+  }, [reset]);
+  async function submit(event) {
+    event.preventDefault();
+    const value = event.currentTarget.elements.valueField.value;
+    try {
+      const res = reset ? await api.post('/auth/reset-password', {token,password:value}) : await api.post('/auth/forgot-password',{email:value});
+      if(reset) { localStorage.removeItem('disha_token'); toast.success(res.data.message); navigate('/login'); }
+      else setMessage(res.data.message);
+    } catch (e) { setMessage(e.response?.data?.message || 'Email recovery unavailable'); }
+  }
+  return <div className="card" style={{maxWidth:420,margin:'60px auto',padding:24}}>
+    <h2>{reset?'Reset password':'Forgot password?'}</h2>
+    <form onSubmit={submit}>
+      <input className="input" name="valueField" type={reset?'password':'email'} placeholder={reset?'New password':'Email'} autoComplete={reset?'new-password':'email'} required />
+      <button type="submit" className="btn btn-primary" style={{margin:'16px 0'}}>{reset?'Save password':'Send reset link'}</button>
+    </form>
+    <p role="status">{message}</p><Link to="/login">Back to login</Link>
+  </div>;
+}

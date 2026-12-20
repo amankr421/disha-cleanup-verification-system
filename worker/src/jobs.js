@@ -2,13 +2,17 @@ import { connect } from "cloudflare:sockets";
 import { Buffer } from "node:buffer";
 import { Repo, now, check } from "./repo.js";
 // Existing SMTP provider. No authentication or message data before verified TLS.
-async function mail(env, recipient, token) {
+export async function mail(env, recipient, token, reset = false) {
   const from = env.FROM_EMAIL || env.SMTP_USER;
   for (const address of [from, recipient])
     check(/^[^\s<>@]+@[^\s<>@]+$/.test(address));
   const origin = new URL(env.FRONTEND_URL);
   check(origin.protocol === "https:");
-  const link = new URL("/api/auth/verify/" + encodeURIComponent(token), origin);
+  const link = new URL(
+    (reset ? "/reset-password#" : "/api/auth/verify/") +
+      encodeURIComponent(token),
+    origin,
+  );
   const port = Number(env.SMTP_PORT || 587);
   check([465, 587].includes(port));
   let socket = connect(
@@ -65,10 +69,14 @@ async function mail(env, recipient, token) {
       [
         "From: DISHA <" + from + ">",
         "To: " + recipient,
-        "Subject: Verify your DISHA account",
+        reset
+          ? "Subject: Reset your DISHA password"
+          : "Subject: Verify your DISHA account",
         "Date: " + new Date().toUTCString(),
         "",
-        "Verify your email at " + link.href,
+        (reset
+          ? "Reset your password within 15 minutes at "
+          : "Verify your email at ") + link.href,
         ".",
       ].join("\r\n"),
       250,

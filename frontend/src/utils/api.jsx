@@ -23,7 +23,7 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && error.config?.headers?.Authorization && !error.config.url.startsWith('/auth/change-password')) {
       localStorage.removeItem('disha_token');
       window.location.href = '/login';
     }

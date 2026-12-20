@@ -54,7 +54,13 @@ export async function canUpload(db, user, i) {
   check(
     fallback ||
       user._id === i.assignedVolunteer ||
-      ["platform_admin", "community_admin", "ngo"].includes(user.role),
+      ["platform_admin", "ngo"].includes(user.role) ||
+      (user.role === "community_admin" &&
+        (await db.one(
+          "SELECT 1 FROM communities c JOIN issue_tags t ON c._id=t.community WHERE t.issue=? AND c.admin=? AND c.isActive=1",
+          i._id,
+          user._id,
+        ))),
     403,
     "Not authorized to submit evidence",
   );
@@ -81,7 +87,11 @@ export async function intent({ db, env, user, body }) {
       ),
     );
   const _id = uid(),
-    publicId = "disha/issues/" + (issue ? "after/" : "before/") + _id;
+    publicId =
+      "disha/issues/" +
+      (issue ? "after/" : "before/") +
+      (env.STAGING === "true" ? "stg4155f13_" : "") +
+      _id;
   check(
     env.CLOUDINARY_UPLOAD_PRESET &&
       /^[\w-]+$/.test(env.CLOUDINARY_UPLOAD_PRESET),

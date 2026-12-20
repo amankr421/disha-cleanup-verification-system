@@ -143,7 +143,7 @@ const HERO_IMAGES = [
 ];
 
 export default function Home() {
-  const [stats, setStats] = useState({ issues: 0, communities: 0, users: 0 });
+  const [stats, setStats] = useState({ issues: null, communities: null, users: null });
   const [heroIndex, setHeroIndex] = useState(0);
 
   const goPrevSlide = () => setHeroIndex((prev) => (prev - 1 + HERO_IMAGES.length) % HERO_IMAGES.length);
@@ -151,14 +151,14 @@ export default function Home() {
 
   useEffect(() => {
     Promise.all([
-      api.get('/issues?limit=1').catch(() => ({ data: { total: 0 } })),
-      api.get('/communities?limit=1').catch(() => ({ data: { total: 0 } })),
-      api.get('/rankings/users?limit=1').catch(() => ({ data: { total: 0 } })),
+      api.get('/issues?limit=1').catch(() => ({ data: { total: null } })),
+      api.get('/communities?limit=1').catch(() => ({ data: { total: null } })),
+      api.get('/rankings/users?limit=1').catch(() => ({ data: { total: null } })),
     ]).then(([issues, comms, ranks]) => {
       setStats({
-        issues: issues.data.total || 0,
-        communities: comms.data.total || 0,
-        users: ranks.data.total || 0,
+        issues: issues.data.total ?? null,
+        communities: comms.data.total ?? null,
+        users: ranks.data.total ?? null,
       });
     });
   }, []);
@@ -324,7 +324,7 @@ export default function Home() {
             ].map(([label, value, emoji]) => (
               <div key={label} className="card glass-card" style={{ padding: 18, borderRadius: 18, textAlign: 'center' }}>
                 <div style={{ fontSize: 24 }}>{emoji}</div>
-                <div style={{ fontSize: 28, fontWeight: 900, color: '#0f172a', marginTop: 8 }}>{value || 0}</div>
+                <div style={{ fontSize: 28, fontWeight: 900, color: '#0f172a', marginTop: 8 }}>{value ?? '—'}</div>
                 <div style={{ fontSize: 13, color: '#64748b' }}>{label}</div>
               </div>
             ))}

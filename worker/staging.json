@@ -1,0 +1,64 @@
+{
+  "name": "disha-stg-4155f13",
+  "main": "dist/worker.js",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "no_bundle": true,
+  "build": {
+    "command": "node bundle.mjs"
+  },
+  "vars": {
+    "STAGING": "true",
+    "FRONTEND_URL": "https://disha-stg-4155f13.aman06052004.workers.dev",
+    "ENABLE_PURGE": "false",
+    "ENABLE_ADVISORY": "true",
+    "AI_DAILY_NEURONS": "100",
+    "AI_USER_DAILY": "3",
+    "CLOUDINARY_UPLOAD_PRESET": "ml_default"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "disha-stg-db-4155f13",
+      "database_id": "f4ce4f67-fdd1-403c-8ea7-bf139893e4d5",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AUTH",
+        "class_name": "Auth"
+      },
+      {
+        "name": "UPDATES",
+        "class_name": "Updates"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Auth",
+        "Updates"
+      ]
+    }
+  ],
+  "triggers": {
+    "crons": []
+  },
+  "assets": {
+    "directory": "../frontend/build",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  },
+  "ai": {
+    "binding": "AI"
+  }
+}

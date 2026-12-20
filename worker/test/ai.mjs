@@ -145,7 +145,7 @@ try {
       actor,
       async (url, o) => {
         reads++;
-        assert.equal(o.redirect, "error");
+        assert.equal(o.redirect, "manual");
         const b = Buffer.from(pixel);
         b[6] = variant * 2 + Number(url.includes("/after/") && n !== 2);
         return image(b);

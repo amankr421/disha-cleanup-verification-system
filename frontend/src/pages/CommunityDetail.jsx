@@ -9,7 +9,7 @@ import api from '../utils/api';
 
 export default function CommunityDetail() {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const navigate = useNavigate();
   const [community, setCommunity] = useState(null);
   const [issues, setIssues]       = useState([]);
@@ -33,6 +33,7 @@ export default function CommunityDetail() {
     if (!user) return toast.error('Please log in first');
     try {
       await api.post(`/communities/${id}/join`);
+      updateUser((await api.get('/auth/me')).data.user);
       toast.success('Joined!'); load();
     } catch (err) { toast.error(err.response?.data?.message || 'Failed'); }
   };
@@ -40,6 +41,7 @@ export default function CommunityDetail() {
   const handleLeave = async () => {
     try {
       await api.post(`/communities/${id}/leave`);
+      updateUser((await api.get('/auth/me')).data.user);
       toast.success('Left community'); load();
     } catch (err) { toast.error(err.response?.data?.message || 'Failed'); }
   };
@@ -76,7 +78,7 @@ export default function CommunityDetail() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: 24 }}>
+      <div className="disha-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: 24 }}>
         {/* Issues */}
         <div>
           <h2 style={{ fontSize: 17, fontWeight: 700, marginBottom: 16 }}>Related Issues</h2>

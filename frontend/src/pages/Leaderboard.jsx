@@ -161,7 +161,7 @@ export default function Leaderboard() {
       {loading
         ? <Spinner />
         : <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) minmax(360px, 1fr)', gap: 16, marginBottom: 24 }}>
+            <div className="disha-stack" style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) minmax(360px, 1fr)', gap: 16, marginBottom: 24 }}>
               <div className="card" style={{ padding: 18, background: 'linear-gradient(150deg, #ffffff 0%, #f8fffb 100%)', border: '1px solid #dcfce7' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                   <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#065f46' }}>How To Earn Points</h2>

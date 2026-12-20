@@ -62,10 +62,19 @@ export function source(cloud, { url, publicId, pos }) {
   return root + "c_limit,w_448,h_448,f_jpg,q_82,fl_strip_profile/" + path;
 }
 export async function photo(cloud, row, request = fetch) {
-  const r = await request(source(cloud, row), {
-    redirect: "error",
-    signal: AbortSignal.timeout(5500),
-  });
+  const path = source(cloud, row);
+  const fetchOnce = () =>
+    request(path, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(5500),
+    });
+  let r = await fetchOnce();
+  if ([404, 420, 423, 503].includes(r.status)) {
+    await r.body?.cancel();
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    r = await fetchOnce();
+  }
+  if (r.status !== 200) throw Error("http-" + r.status);
   requireImage(
     r.status === 200 &&
       r.headers.get("content-type")?.split(";")[0] === "image/jpeg" &&

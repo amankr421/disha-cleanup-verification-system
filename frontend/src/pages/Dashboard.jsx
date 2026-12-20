@@ -59,7 +59,7 @@ export default function Dashboard() {
         <StatCard icon="⭐" label="Total Points"      value={user.stats?.totalPoints     || 0} color="#f59e0b" />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 24 }}>
+      <div className="disha-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 24 }}>
         {/* Left: Tagged Issues */}
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>

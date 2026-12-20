@@ -8,7 +8,7 @@ import Spinner       from './components/Shared/Spinner';
 
 // Pages
 import Home          from './pages/Home';
-import Login         from './pages/Login';
+import Login, { Recovery }         from './pages/Login';
 import Register      from './pages/Register';
 import AdminLogin    from './pages/AdminLogin';
 import Dashboard     from './pages/Dashboard';
@@ -60,6 +60,10 @@ export default function App() {
           <Route path="/communities/:id" element={<CommunityDetail />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
 
+          {process.env.REACT_APP_CLOUDFLARE === 'true' && <>
+            <Route path="/forgot-password" element={<Recovery />} />
+            <Route path="/reset-password" element={<Recovery reset />} />
+          </>}
           {/* Protected */}
           <Route path="/dashboard"   element={<PrivateRoute><Dashboard /></PrivateRoute>} />
           <Route path="/settings"    element={<PrivateRoute><Settings /></PrivateRoute>} />

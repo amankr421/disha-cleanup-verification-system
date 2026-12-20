@@ -1,3 +1,4 @@
+import { gate } from "./gate.js";
 import { env, DurableObject } from "cloudflare:workers";
 import { httpServerHandler } from "cloudflare:node";
 import express from "express";
@@ -10,7 +11,13 @@ import { issueRoutes } from "./issues.js";
 import { reportRoutes } from "./reports.js";
 import { rewardRoutes } from "./rewards.js";
 import { runJobs } from "./jobs.js";
-export { Auth } from "./auth.js";
+import { Auth as AuthBase } from "./auth.js";
+// Express and D1 orchestration share the existing SQLite DO binding, separate from auth/rate keys.
+export class Auth extends AuthBase {
+  fetch(request) {
+    return http.fetch(request, this.env, this.ctx);
+  }
+}
 
 // Anonymous invalidations carry no private payload. Clients fetch their own protected inbox.
 export class Updates extends DurableObject {
@@ -123,6 +130,25 @@ const http = httpServerHandler({ port: 3107 });
 export default {
   async fetch(req, bindings, ctx) {
     const path = new URL(req.url).pathname;
+    if (bindings.STAGING === "true") {
+      const denied = await gate(req, bindings);
+      if (denied) return denied;
+    }
+    if (bindings.ASSETS && !/^\/(api(?:\/|$)|ws$|health$)/i.test(path)) {
+      const asset = await bindings.ASSETS.fetch(req);
+      const headers = new Headers(asset.headers);
+      headers.set("X-Content-Type-Options", "nosniff");
+      headers.set("Referrer-Policy", "no-referrer");
+      headers.set(
+        "Content-Security-Policy",
+        "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+      );
+      if (bindings.STAGING === "true") {
+        headers.set("Cache-Control", "private, no-store");
+        headers.set("X-Robots-Tag", "noindex");
+      }
+      return new Response(asset.body, { status: asset.status, headers });
+    }
     if (path !== "/health") {
       const origin = req.headers.get("Origin");
       if (
@@ -137,7 +163,7 @@ export default {
       const ip = req.headers.get("CF-Connecting-IP") || "local";
       const guard = object(bindings, "ip:" + ip);
       const sensitive =
-        /^\/api\/(auth\/(login|register|change-password|google)|uploads\/sign)/i.test(
+        /^\/api\/(auth\/(login|register|change-password|forgot-password|reset-password|google)|uploads\/sign)/i.test(
           path,
         );
       if (
@@ -157,7 +183,11 @@ export default {
         return hub(bindings).fetch(req);
       }
     }
-    return http.fetch(req, bindings, ctx);
+    if (path === "/health")
+      return Response.json({ status: "OK", timestamp: new Date() });
+    // Spread API work across lanes without using a public object ID.
+    const lane = crypto.getRandomValues(new Uint8Array(1))[0] % 16;
+    return object(bindings, "api-lane:" + lane).fetch(req);
   },
   async scheduled(event, bindings) {
     await runJobs(event, bindings, () => hub(bindings).invalidate());

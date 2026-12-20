@@ -1,3 +1,4 @@
+import './cloud-layout.css';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GoogleMap, useJsApiLoader, Marker, Autocomplete } from '@react-google-maps/api';
@@ -248,7 +249,7 @@ export default function ReportIssue() {
       </div>
 
       <form onSubmit={handleSubmit}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1.08fr .92fr', gap: 28, alignItems: 'start' }}>
+        <div className="disha-report" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.08fr) minmax(0,.92fr)', gap: 28, alignItems: 'start' }}>
           {/* Left */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <div className="card" style={{ padding: '26px 24px' }}>

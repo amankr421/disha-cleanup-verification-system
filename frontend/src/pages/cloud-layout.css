@@ -1,0 +1,4 @@
+@media (max-width: 760px) {
+  .disha-stack, .disha-report { grid-template-columns: minmax(0, 1fr) !important; }
+  .disha-stack > *, .disha-report .card { min-width: 0; }
+}
